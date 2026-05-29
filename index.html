@@ -1,0 +1,3144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>FM Operations Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+/* ═══════════════════════════════════════════
+   THEME SYSTEM
+═══════════════════════════════════════════ */
+:root {
+  --bg:        #0b1a14;
+  --bg2:       #112218;
+  --bg3:       #162d1f;
+  --card:      #1a3328;
+  --card2:     #1f3d30;
+  --border:    #2a5240;
+  --accent:    #00e87a;
+  --accent2:   #00b85f;
+  --accent3:   #7cffc0;
+  --text:      #e8f5ee;
+  --text2:     #9abcaa;
+  --text3:     #5a8a70;
+  --red:       #ff4d6a;
+  --orange:    #ff8c42;
+  --yellow:    #ffd166;
+  --blue:      #4fc3f7;
+  --purple:    #c084fc;
+  --shadow:    0 4px 24px rgba(0,0,0,0.4);
+  --radius:    12px;
+  --radius-lg: 20px;
+  --font-head: 'Barlow Condensed', 'Inter', sans-serif;
+  --font-body: 'Inter', 'DM Sans', sans-serif;
+  --font-num:  'Inter', sans-serif;
+  --sidebar-w: 240px;
+  --topbar-h:  60px;
+}
+
+[data-theme="navy"] {
+  --bg: #060d1f; --bg2: #0a1530; --bg3: #0e1d3f;
+  --card: #0f2347; --card2: #132a55;
+  --border: #1e3a6e; --accent: #3d9eff; --accent2: #2b7dd6;
+  --accent3: #90ceff; --text: #e0eeff; --text2: #7aaad6;
+  --text3: #3a6b99;
+}
+[data-theme="sand"] {
+  --bg: #1a1208; --bg2: #241a0c; --bg3: #2e2210;
+  --card: #3a2c14; --card2: #45351a;
+  --border: #6b5228; --accent: #f0a500; --accent2: #c88800;
+  --accent3: #ffd54f; --text: #fff8e6; --text2: #c9a96e;
+  --text3: #7a6040;
+}
+[data-theme="arctic"] {
+  --bg: #f0f4f8; --bg2: #e4eaf2; --bg3: #d8e2ee;
+  --card: #ffffff; --card2: #f5f8fc;
+  --border: #c5d5e8; --accent: #0055b3; --accent2: #0044a0;
+  --accent3: #3399ff; --text: #0d1f35; --text2: #4a6a8a;
+  --text3: #8aaccc; --shadow: 0 4px 24px rgba(0,80,180,0.12);
+}
+
+/* ═══════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:14px;scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;overflow-x:hidden;}
+a{color:inherit;text-decoration:none;}
+button{cursor:pointer;font-family:var(--font-body);}
+input,select,textarea{font-family:var(--font-body);}
+
+/* ═══════════════════════════════════════════
+   LOGIN PAGE
+═══════════════════════════════════════════ */
+#loginPage {
+  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  background: var(--bg);
+  background-image: radial-gradient(ellipse at 20% 50%, rgba(0,232,122,0.08) 0%, transparent 60%),
+                    radial-gradient(ellipse at 80% 20%, rgba(0,184,95,0.06) 0%, transparent 50%);
+}
+.login-box {
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius-lg);
+  padding:48px 40px; width:420px; max-width:95vw;
+  box-shadow: var(--shadow), 0 0 60px rgba(0,232,122,0.05);
+  animation: fadeUp 0.6s ease;
+}
+.login-logo {
+  text-align:center; margin-bottom:32px;
+}
+.login-logo .logo-icon {
+  width:64px; height:64px; background:var(--accent); border-radius:16px;
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:28px; color:var(--bg); margin-bottom:16px;
+  box-shadow: 0 8px 32px rgba(0,232,122,0.3);
+}
+.login-logo h1 { font-family:'Barlow Condensed','Inter',sans-serif; font-size:26px; font-weight:800; letter-spacing:0.5px; text-transform:uppercase; }
+.login-logo p { font-family:'Inter',sans-serif; color:var(--text2); font-size:12px; margin-top:4px; letter-spacing:0.3px; }
+.login-field { margin-bottom:20px; }
+.login-field label { display:block; color:var(--text2); font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
+.login-field input {
+  width:100%; padding:12px 16px; background:var(--bg2); border:1px solid var(--border);
+  border-radius:var(--radius); color:var(--text); font-size:14px; transition:border-color .2s;
+}
+.login-field input:focus { outline:none; border-color:var(--accent); }
+.login-btn {
+  width:100%; padding:14px; background:var(--accent); color:var(--bg); border:none;
+  border-radius:var(--radius); font-family:var(--font-head); font-size:15px; font-weight:700;
+  letter-spacing:0.5px; transition:all .2s; margin-top:8px;
+}
+.login-btn:hover { opacity:0.9; transform:translateY(-1px); box-shadow:0 8px 24px rgba(0,232,122,0.25); }
+.login-error { color:var(--red); font-size:13px; text-align:center; margin-top:12px; }
+.theme-picker-login { display:flex; gap:8px; justify-content:center; margin-top:24px; }
+.theme-dot {
+  width:20px; height:20px; border-radius:50%; cursor:pointer; border:2px solid transparent;
+  transition:all .2s;
+}
+.theme-dot:hover, .theme-dot.active { border-color:var(--text); transform:scale(1.2); }
+
+/* ═══════════════════════════════════════════
+   APP SHELL
+═══════════════════════════════════════════ */
+#appShell { display:none; min-height:100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  position:fixed; top:0; left:0; width:var(--sidebar-w); height:100vh;
+  background:var(--bg2); border-right:1px solid var(--border);
+  display:flex; flex-direction:column; z-index:100; transition:transform .3s;
+}
+.sidebar-logo {
+  padding:20px; display:flex; align-items:center; gap:12px;
+  border-bottom:1px solid var(--border);
+}
+.sidebar-logo .logo-mark {
+  width:38px; height:38px; background:var(--accent); border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px; color:var(--bg); flex-shrink:0;
+}
+.sidebar-logo .logo-text { font-family:var(--font-head); font-size:15px; font-weight:800; line-height:1.2; }
+.sidebar-logo .logo-text span { display:block; font-size:10px; font-weight:400; color:var(--text2); font-family:var(--font-body); }
+
+.sidebar-nav { flex:1; padding:16px 12px; overflow-y:auto; }
+.nav-section-label {
+  font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px;
+  color:var(--text3); padding:8px 12px; margin-top:8px;
+}
+.nav-item {
+  display:flex; align-items:center; gap:12px; padding:10px 14px;
+  border-radius:var(--radius); color:var(--text2); font-size:13px; font-weight:500;
+  cursor:pointer; transition:all .15s; margin-bottom:2px; border:none; background:none; width:100%; text-align:left;
+}
+.nav-item i { width:18px; text-align:center; font-size:14px; }
+.nav-item:hover { background:var(--bg3); color:var(--text); }
+.nav-item.active { background:rgba(0,232,122,0.12); color:var(--accent); }
+[data-theme="navy"] .nav-item.active { background:rgba(61,158,255,0.12); }
+[data-theme="sand"] .nav-item.active { background:rgba(240,165,0,0.12); }
+[data-theme="arctic"] .nav-item.active { background:rgba(0,85,179,0.1); }
+.nav-item .badge {
+  margin-left:auto; background:var(--red); color:#fff; font-size:10px;
+  padding:2px 7px; border-radius:20px; font-weight:700;
+}
+
+.sidebar-footer { padding:16px; border-top:1px solid var(--border); }
+.user-card {
+  display:flex; align-items:center; gap:10px; padding:10px 12px;
+  background:var(--bg3); border-radius:var(--radius); cursor:pointer;
+}
+.user-avatar {
+  width:34px; height:34px; border-radius:50%; background:var(--accent);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-head); font-weight:800; color:var(--bg); font-size:13px; flex-shrink:0;
+}
+.user-info { flex:1; overflow:hidden; }
+.user-info .uname { font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.user-info .urole { font-size:11px; color:var(--text2); }
+
+/* TOPBAR */
+.topbar {
+  position:fixed; top:0; left:var(--sidebar-w); right:0; height:var(--topbar-h);
+  background:var(--bg2); border-bottom:1px solid var(--border);
+  display:flex; align-items:center; padding:0 24px; gap:16px; z-index:99;
+}
+.topbar-title { font-family:'Barlow Condensed','Inter',sans-serif; font-size:20px; font-weight:700; letter-spacing:0.8px; text-transform:uppercase; flex:1; }
+.topbar-actions { display:flex; align-items:center; gap:12px; }
+
+/* MAIN CONTENT */
+.main-content {
+  margin-left:var(--sidebar-w); padding-top:var(--topbar-h);
+  min-height:100vh;
+}
+.page { display:none; padding:28px; animation:fadeIn .3s ease; }
+.page.active { display:block; }
+
+/* ═══════════════════════════════════════════
+   CARDS & COMPONENTS
+═══════════════════════════════════════════ */
+.card {
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius-lg);
+  padding:24px; box-shadow:var(--shadow);
+}
+.card-sm { padding:16px; border-radius:var(--radius); }
+
+.section-header {
+  display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:12px;
+}
+.section-title { font-family:'Barlow Condensed','Inter',sans-serif; font-size:19px; font-weight:700; letter-spacing:0.5px; text-transform:uppercase; }
+.section-title span { color:var(--accent); }
+
+/* KPI CARDS */
+.kpi-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:16px; margin-bottom:24px; }
+.kpi-card {
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius-lg);
+  padding:20px 22px; position:relative; overflow:hidden; transition:transform .2s, box-shadow .2s;
+  cursor:pointer;
+}
+.kpi-card:hover { transform:translateY(-3px); box-shadow:0 8px 32px rgba(0,0,0,0.3); }
+.kpi-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  background:var(--kpi-color, var(--accent));
+}
+.kpi-label {
+  font-family:'Inter', sans-serif; font-size:10.5px; font-weight:600;
+  text-transform:uppercase; letter-spacing:1.2px; color:var(--text2); margin-bottom:10px;
+}
+.kpi-value {
+  font-family:'Inter', sans-serif;
+  font-size:38px; font-weight:800; line-height:1;
+  letter-spacing:-2px;
+  color:var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.kpi-value.large { font-size:30px; letter-spacing:-1.5px; }
+.kpi-sub {
+  font-family:'Inter', sans-serif; font-size:11.5px; font-weight:400;
+  color:var(--text2); margin-top:7px; line-height:1.4;
+}
+.kpi-icon {
+  position:absolute; right:16px; top:50%; transform:translateY(-50%);
+  font-size:36px; opacity:0.1; color:var(--kpi-color, var(--accent));
+}
+
+/* GRID LAYOUTS */
+.grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+.grid-auto { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:20px; }
+
+/* TABLE */
+.tbl-wrap { overflow-x:auto; border-radius:var(--radius); }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+thead th {
+  background:var(--bg3); color:var(--text2); font-size:11px; font-weight:700;
+  text-transform:uppercase; letter-spacing:0.8px; padding:10px 14px; text-align:left;
+  position:sticky; top:0;
+}
+tbody tr { border-bottom:1px solid var(--border); transition:background .15s; }
+tbody tr:hover { background:var(--card2); }
+tbody td { padding:10px 14px; color:var(--text); vertical-align:middle; }
+
+/* BADGES */
+.badge {
+  display:inline-flex; align-items:center; gap:4px; padding:3px 10px;
+  border-radius:20px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px;
+}
+.badge-green  { background:rgba(0,232,122,0.12); color:#00e87a; }
+.badge-red    { background:rgba(255,77,106,0.12); color:#ff4d6a; }
+.badge-orange { background:rgba(255,140,66,0.12); color:#ff8c42; }
+.badge-yellow { background:rgba(255,209,102,0.12); color:#ffd166; }
+.badge-blue   { background:rgba(79,195,247,0.12); color:#4fc3f7; }
+.badge-purple { background:rgba(192,132,252,0.12); color:#c084fc; }
+.badge-gray   { background:rgba(255,255,255,0.06); color:var(--text2); }
+
+/* PROGRESS BAR */
+.progress-bar { height:8px; background:var(--bg3); border-radius:20px; overflow:hidden; }
+.progress-fill { height:100%; border-radius:20px; transition:width .6s ease; }
+
+/* FILTERS */
+.filters-row { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px; align-items:center; }
+.filter-select, .filter-input {
+  padding:8px 14px; background:var(--card); border:1px solid var(--border);
+  border-radius:var(--radius); color:var(--text); font-size:13px; cursor:pointer;
+  transition:border-color .2s;
+}
+.filter-select:focus, .filter-input:focus { outline:none; border-color:var(--accent); }
+.filter-select option { background:var(--bg2); }
+.btn {
+  padding:8px 18px; border-radius:var(--radius); font-size:13px; font-weight:600;
+  border:none; cursor:pointer; transition:all .2s; display:inline-flex; align-items:center; gap:6px;
+}
+.btn-accent { background:var(--accent); color:var(--bg); }
+.btn-accent:hover { opacity:0.9; }
+.btn-ghost { background:var(--bg3); color:var(--text); border:1px solid var(--border); }
+.btn-ghost:hover { border-color:var(--accent); color:var(--accent); }
+.btn-red { background:rgba(255,77,106,0.12); color:var(--red); border:1px solid rgba(255,77,106,0.25); }
+.btn-sm { padding:5px 12px; font-size:12px; }
+
+/* FULL SCREEN LOGIN LOADING (before app shell) */
+.loading-overlay {
+  position:fixed; inset:0; background:var(--bg); display:flex; flex-direction:column;
+  align-items:center; justify-content:center; z-index:999;
+}
+.loading-spinner { width:44px; height:44px; border:3px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin 0.8s linear infinite; margin-bottom:14px; }
+.loading-text { color:var(--text2); font-size:13px; font-family:'Inter',sans-serif; letter-spacing:0.3px; }
+
+/* INLINE DATA LOADER — inside app, center of main content */
+.data-loader {
+  position:fixed;
+  top:var(--topbar-h);
+  left:var(--sidebar-w);
+  right:0; bottom:0;
+  background:rgba(0,0,0,0.45);
+  backdrop-filter:blur(3px);
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  z-index:200;
+  opacity:0; pointer-events:none;
+  transition:opacity .25s;
+}
+.data-loader.visible { opacity:1; pointer-events:all; }
+.data-loader-box {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:var(--radius-lg); padding:32px 48px;
+  display:flex; flex-direction:column; align-items:center; gap:16px;
+  box-shadow:0 24px 64px rgba(0,0,0,0.5);
+}
+.data-loader-spinner {
+  width:48px; height:48px;
+  border:3px solid var(--border);
+  border-top-color:var(--accent);
+  border-radius:50%;
+  animation:spin 0.7s linear infinite;
+}
+.data-loader-text {
+  font-family:'Inter',sans-serif; font-size:14px;
+  font-weight:500; color:var(--text2); letter-spacing:0.3px;
+}
+.data-loader-sub {
+  font-family:'Inter',sans-serif; font-size:11px;
+  color:var(--text3); margin-top:-8px;
+}
+
+/* ALERTS */
+.alert-item {
+  display:flex; gap:14px; padding:14px 16px; border-radius:var(--radius);
+  margin-bottom:10px; border:1px solid; align-items:flex-start;
+}
+.alert-critical { background:rgba(255,77,106,0.08); border-color:rgba(255,77,106,0.25); }
+.alert-warning  { background:rgba(255,209,102,0.08); border-color:rgba(255,209,102,0.25); }
+.alert-info     { background:rgba(79,195,247,0.08); border-color:rgba(79,195,247,0.25); }
+.alert-icon { width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:14px; }
+.alert-critical .alert-icon { background:rgba(255,77,106,0.15); color:var(--red); }
+.alert-warning  .alert-icon { background:rgba(255,209,102,0.15); color:var(--yellow); }
+.alert-info     .alert-icon { background:rgba(79,195,247,0.15); color:var(--blue); }
+.alert-title { font-weight:700; font-size:13px; margin-bottom:2px; }
+.alert-msg { font-size:12px; color:var(--text2); }
+.alert-meta { font-size:11px; color:var(--text3); margin-top:4px; }
+
+/* INVOICE PIPELINE */
+.pipeline-stage {
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+  padding:16px; text-align:center; position:relative;
+}
+.pipeline-stage::after {
+  content:'›'; position:absolute; right:-14px; top:50%; transform:translateY(-50%);
+  font-size:20px; color:var(--text3); z-index:1;
+}
+.pipeline-stage:last-child::after { display:none; }
+.pipeline-num { font-family:var(--font-head); font-size:28px; font-weight:800; color:var(--accent); }
+.pipeline-label { font-size:11px; color:var(--text2); margin-top:4px; }
+.pipeline-delayed { color:var(--red) !important; }
+
+/* CHART CONTAINER */
+.chart-wrap { position:relative; }
+.chart-wrap canvas { max-height:280px; }
+
+/* THEME SWITCHER */
+.theme-switcher { display:flex; gap:8px; align-items:center; }
+.theme-dot-sm {
+  width:16px; height:16px; border-radius:50%; cursor:pointer; border:2px solid transparent;
+  transition:all .15s; flex-shrink:0;
+}
+.theme-dot-sm.active { border-color:var(--text); transform:scale(1.3); }
+
+/* MODAL */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:500;
+  display:flex; align-items:center; justify-content:center; padding:20px;
+  backdrop-filter:blur(4px); opacity:0; pointer-events:none; transition:opacity .25s;
+}
+.modal-overlay.open { opacity:1; pointer-events:all; }
+.modal-box {
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius-lg);
+  width:640px; max-width:100%; max-height:85vh; overflow-y:auto;
+  box-shadow:0 24px 64px rgba(0,0,0,0.5);
+  transform:translateY(20px); transition:transform .25s;
+}
+.modal-overlay.open .modal-box { transform:translateY(0); }
+.modal-header { padding:20px 24px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.modal-header h3 { font-family:var(--font-head); font-size:17px; font-weight:800; }
+.modal-body { padding:24px; }
+.modal-footer { padding:16px 24px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:12px; }
+
+/* FORM */
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.form-field { display:flex; flex-direction:column; gap:6px; }
+.form-field.full { grid-column:1/-1; }
+.form-field label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.8px; color:var(--text2); }
+.form-field input, .form-field select, .form-field textarea {
+  padding:10px 14px; background:var(--bg2); border:1px solid var(--border);
+  border-radius:var(--radius); color:var(--text); font-size:13px; transition:border-color .2s;
+}
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus { outline:none; border-color:var(--accent); }
+.form-field select option { background:var(--bg2); }
+
+/* TOAST */
+#toastContainer { position:fixed; bottom:24px; right:24px; z-index:1000; display:flex; flex-direction:column-reverse; gap:10px; }
+.toast {
+  background:var(--card2); border:1px solid var(--border); border-radius:var(--radius);
+  padding:12px 18px; font-size:13px; display:flex; align-items:center; gap:10px;
+  min-width:260px; max-width:380px; box-shadow:var(--shadow);
+  animation:slideIn .3s ease; border-left:3px solid var(--accent);
+}
+.toast.error { border-left-color:var(--red); }
+.toast.warning { border-left-color:var(--yellow); }
+
+/* HAMBURGER */
+.hamburger { display:none; background:none; border:none; color:var(--text); font-size:20px; padding:4px 8px; }
+
+/* SIDEBAR OVERLAY */
+.sidebar-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:99; }
+
+/* ═══════════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════════ */
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+@keyframes spin { to{transform:rotate(360deg)} }
+@keyframes slideIn { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
+@media(max-width:900px) {
+  :root { --sidebar-w:0px; }
+  .sidebar { transform:translateX(-240px); width:240px; }
+  .sidebar.open { transform:translateX(0); }
+  .sidebar-backdrop.open { display:block; }
+  .main-content { margin-left:0; }
+  .topbar { left:0; }
+  .hamburger { display:flex; }
+  .grid-2, .grid-3 { grid-template-columns:1fr; }
+  .form-grid { grid-template-columns:1fr; }
+  .kpi-grid { grid-template-columns:repeat(2,1fr); }
+  .data-loader { left:0; } /* mobile: full width */
+}
+@media(max-width:480px) {
+  .page { padding:16px; }
+  .kpi-grid { grid-template-columns:1fr 1fr; }
+  .kpi-value { font-size:24px; }
+  .topbar { padding:0 14px; }
+}
+
+/* CHARTS responsive */
+.chart-wrap canvas { width:100% !important; }
+
+/* scrollbar */
+::-webkit-scrollbar { width:5px; height:5px; }
+::-webkit-scrollbar-track { background:var(--bg2); }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:5px; }
+::-webkit-scrollbar-thumb:hover { background:var(--text3); }
+
+/* No data */
+.no-data { text-align:center; padding:40px; color:var(--text2); }
+.no-data i { font-size:40px; margin-bottom:12px; opacity:0.3; display:block; }
+
+/* Status dots */
+.dot { width:7px; height:7px; border-radius:50%; display:inline-block; margin-right:6px; flex-shrink:0; }
+.dot-green { background:#00e87a; }
+.dot-red { background:#ff4d6a; }
+.dot-orange { background:#ff8c42; }
+.dot-yellow { background:#ffd166; }
+.dot-blue { background:#4fc3f7; }
+
+/* Budget ring */
+.budget-ring-wrap { display:flex; align-items:center; gap:20px; }
+.ring-svg { transform:rotate(-90deg); }
+.ring-track { fill:none; stroke:var(--bg3); }
+.ring-fill { fill:none; stroke-linecap:round; transition:stroke-dashoffset .8s ease; }
+
+/* Invoice stage pipeline */
+.pipeline-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:0; margin-bottom:20px; }
+.pipeline-step {
+  text-align:center; padding:16px 8px; position:relative;
+  border:1px solid var(--border); border-right:none; background:var(--card);
+}
+.pipeline-step:last-child { border-right:1px solid var(--border); border-radius:0 var(--radius) var(--radius) 0; }
+.pipeline-step:first-child { border-radius:var(--radius) 0 0 var(--radius); }
+.pipeline-step.has-delayed { background:rgba(255,77,106,0.05); }
+.ps-count { font-family:var(--font-head); font-size:26px; font-weight:800; }
+.ps-label { font-size:10px; color:var(--text2); margin-top:2px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+.ps-amount { font-size:12px; color:var(--text3); margin-top:4px; }
+.ps-arrow { position:absolute; right:-12px; top:50%; transform:translateY(-50%); width:24px; height:24px; background:var(--bg3); border:1px solid var(--border); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; z-index:2; }
+
+/* Report download buttons */
+.report-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius-lg); padding:24px; }
+.report-icon { width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; margin-bottom:16px; }
+.report-card h4 { font-family:var(--font-head); font-size:15px; font-weight:700; margin-bottom:6px; }
+.report-card p { font-size:12px; color:var(--text2); margin-bottom:16px; line-height:1.5; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ FULL PAGE LOADING (login check only) ═══════════ -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text" id="loadingText">Initializing...</div>
+</div>
+
+<!-- ═══════════ LOGIN ═══════════ -->
+<div id="loginPage" style="display:none">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="logo-icon"><i class="fas fa-building"></i></div>
+      <h1>FM Operations</h1>
+      <p>Facilities Management Platform v2.0</p>
+    </div>
+
+    <!-- API Status indicator -->
+    <div id="apiStatusBar" style="background:rgba(255,209,102,0.08);border:1px solid rgba(255,209,102,0.25);border-radius:10px;padding:10px 14px;margin-bottom:18px;font-size:12px;display:flex;align-items:center;gap:8px">
+      <i class="fas fa-circle-notch fa-spin" style="color:var(--yellow);font-size:11px"></i>
+      <span id="apiStatusText" style="color:var(--yellow)">Checking API connection...</span>
+    </div>
+
+    <div class="login-field">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="e.g. superadmin" autocomplete="username"/>
+    </div>
+    <div class="login-field">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password"/>
+    </div>
+    <button class="login-btn" id="loginBtn" onclick="doLogin()"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+    <div class="login-error" id="loginError"></div>
+
+    <!-- Setup guide (collapsed) -->
+    <details style="margin-top:16px;font-size:12px;color:var(--text2)">
+      <summary style="cursor:pointer;color:var(--text3);font-size:11px;letter-spacing:0.5px">⚙️ Setup / Troubleshoot</summary>
+      <div style="margin-top:10px;padding:12px;background:var(--bg3);border-radius:8px;line-height:1.8">
+        <b style="color:var(--accent)">Google Apps Script Setup:</b><br>
+        1. Script Editor mein code paste karo<br>
+        2. <b>Deploy → New Deployment → Web App</b><br>
+        3. Execute as: <b>Me</b><br>
+        4. Who has access: <b>Anyone</b> ← zaroori!<br>
+        5. Deploy → URL copy karo<br>
+        6. Is HTML file mein <code style="color:var(--accent)">API_URL</code> update karo<br><br>
+        <b style="color:var(--yellow)">Default users:</b><br>
+        superadmin / 0101 &nbsp;·&nbsp; clientadmin / 0101<br>
+        admin / 0101 &nbsp;·&nbsp; npr.user / 0101
+      </div>
+    </details>
+
+    <div class="theme-picker-login">
+      <div class="theme-dot active" style="background:#00e87a" onclick="setTheme('emerald',this)" title="Emerald"></div>
+      <div class="theme-dot" style="background:#3d9eff" onclick="setTheme('navy',this)" title="Navy"></div>
+      <div class="theme-dot" style="background:#f0a500" onclick="setTheme('sand',this)" title="Desert"></div>
+      <div class="theme-dot" style="background:#0055b3" onclick="setTheme('arctic',this)" title="Arctic"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ APP SHELL ═══════════ -->
+<div id="appShell" style="display:none">
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+
+  <!-- INLINE DATA LOADER (shows inside app while data loads) -->
+  <div class="data-loader" id="dataLoader">
+    <div class="data-loader-box">
+      <div class="data-loader-spinner"></div>
+      <div class="data-loader-text" id="dataLoaderText">Loading platform data...</div>
+      <div class="data-loader-sub">Please wait</div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark"><i class="fas fa-building"></i></div>
+      <div class="logo-text">FM Platform <span>Operations v2.0</span></div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section-label">Overview</div>
+      <button class="nav-item active" onclick="showPage('dashboard')"><i class="fas fa-chart-line"></i> Dashboard</button>
+      <button class="nav-item" onclick="showPage('alerts')"><i class="fas fa-bell"></i> Alerts <span class="badge" id="alertBadge">0</span></button>
+
+      <div class="nav-section-label">Operations</div>
+      <button class="nav-item" onclick="showPage('cm')"><i class="fas fa-wrench"></i> Corrective Maint.</button>
+      <button class="nav-item" onclick="showPage('pm')"><i class="fas fa-calendar-check"></i> Preventive Maint.</button>
+      <button class="nav-item" onclick="showPage('tasks')"><i class="fas fa-tasks"></i> Daily Tasks</button>
+
+      <div class="nav-section-label">Finance</div>
+      <button class="nav-item" onclick="showPage('budget')"><i class="fas fa-chart-pie"></i> Budget & Finance</button>
+      <button class="nav-item" onclick="showPage('invoices')"><i class="fas fa-file-invoice-dollar"></i> Invoices</button>
+
+      <div class="nav-section-label">Documents</div>
+      <button class="nav-item" onclick="showPage('documents')"><i class="fas fa-folder-open"></i> Document Register</button>
+
+      <div class="nav-section-label">Reports</div>
+      <button class="nav-item" onclick="showPage('reports')"><i class="fas fa-download"></i> Export Reports</button>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-card" onclick="showPage('profile')">
+        <div class="user-avatar" id="userAvatar">?</div>
+        <div class="user-info">
+          <div class="uname" id="userName">Loading...</div>
+          <div class="urole" id="userRole">--</div>
+        </div>
+        <i class="fas fa-chevron-right" style="color:var(--text3);font-size:11px;"></i>
+      </div>
+    </div>
+  </nav>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <button class="hamburger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="topbar-title" id="pageTitle">Dashboard</div>
+    <div class="topbar-actions">
+      <div class="theme-switcher">
+        <div class="theme-dot-sm active" style="background:#00e87a" onclick="setTheme('emerald',this)" title="Emerald"></div>
+        <div class="theme-dot-sm" style="background:#3d9eff" onclick="setTheme('navy',this)" title="Navy"></div>
+        <div class="theme-dot-sm" style="background:#f0a500" onclick="setTheme('sand',this)" title="Desert"></div>
+        <div class="theme-dot-sm" style="background:#0055b3" onclick="setTheme('arctic',this)" title="Arctic"></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="refreshData()"><i class="fas fa-sync-alt"></i></button>
+      <button class="btn btn-ghost btn-sm" onclick="logout()"><i class="fas fa-sign-out-alt"></i></button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- ═══ DASHBOARD PAGE ═══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title">CM by <span>Status</span></div>
+          </div>
+          <div class="chart-wrap"><canvas id="chartCMStatus"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title">PM by <span>Status</span></div>
+          </div>
+          <div class="chart-wrap"><canvas id="chartPMStatus"></canvas></div>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title">CM by <span>Site</span></div>
+          </div>
+          <div class="chart-wrap"><canvas id="chartCMSite"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title">Budget <span>Utilization</span></div>
+          </div>
+          <div class="chart-wrap"><canvas id="chartBudgetBar"></canvas></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title">Recent <span>Alerts</span></div>
+          <button class="btn btn-ghost btn-sm" onclick="showPage('alerts')">View All</button>
+        </div>
+        <div id="dashAlerts"></div>
+      </div>
+    </div>
+
+    <!-- ═══ BUDGET & FINANCE PAGE ═══ -->
+    <div class="page" id="page-budget">
+      <div class="filters-row">
+        <select class="filter-select" id="budgetSiteFilter" onchange="renderBudget()">
+          <option value="">All Sites</option>
+        </select>
+      </div>
+
+      <!-- Summary KPIs -->
+      <div class="kpi-grid" id="budgetKpis" style="margin-bottom:24px"></div>
+
+      <!-- Budget per site cards -->
+      <div class="section-header"><div class="section-title">Budget <span>Utilization</span> by Site</div></div>
+      <div id="budgetSiteCards" style="margin-bottom:24px"></div>
+
+      <!-- Invoice Pipeline -->
+      <div class="card" style="margin-bottom:20px">
+        <div class="section-header"><div class="section-title">Invoice <span>Pipeline</span> (Approval Stages)</div></div>
+        <div class="pipeline-grid" id="invoicePipeline"></div>
+        <div class="grid-2" style="margin-top:16px">
+          <div>
+            <div class="section-title" style="font-size:14px;margin-bottom:12px">By Status</div>
+            <div class="chart-wrap"><canvas id="chartInvStatus"></canvas></div>
+          </div>
+          <div>
+            <div class="section-title" style="font-size:14px;margin-bottom:12px">Amount Distribution (SAR)</div>
+            <div class="chart-wrap"><canvas id="chartInvAmount"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Invoice Table -->
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title">Invoice <span>Register</span></div>
+          <div style="display:flex;gap:8px">
+            <select class="filter-select" id="invStatusFilter" onchange="renderInvoiceTable()">
+              <option value="">All Status</option>
+              <option>Paid</option><option>Pending</option><option>Delayed</option>
+            </select>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Invoice ID</th><th>Site</th><th>Vendor</th>
+                <th>Amount (SAR)</th><th>Stage</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="invoiceTblBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ INVOICES PAGE ═══ -->
+    <div class="page" id="page-invoices">
+      <div class="filters-row">
+        <select class="filter-select" id="inv2SiteFilter" onchange="renderInvoicesPage()"><option value="">All Sites</option></select>
+        <select class="filter-select" id="inv2StatusFilter" onchange="renderInvoicesPage()">
+          <option value="">All Status</option><option>Paid</option><option>Pending</option><option>Delayed</option>
+        </select>
+      </div>
+      <div class="kpi-grid" id="invPageKpis" style="margin-bottom:24px"></div>
+      <div class="card">
+        <div class="section-header"><div class="section-title">Invoice <span>Details</span></div></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Invoice ID</th><th>Site</th><th>Vendor</th><th>Amount</th>
+                <th>Stage 1</th><th>Stage 2</th><th>Stage 3</th><th>Stage 4</th><th>Stage 5</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="invPageBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ CM PAGE ═══ -->
+    <div class="page" id="page-cm">
+      <div class="filters-row">
+        <select class="filter-select" id="cmSiteFilter" onchange="renderCM()"><option value="">All Sites</option></select>
+        <select class="filter-select" id="cmStatusFilter" onchange="renderCM()">
+          <option value="">All Status</option><option>Open</option><option>In Progress</option><option>Closed</option><option>Overdue</option>
+        </select>
+        <select class="filter-select" id="cmPriorityFilter" onchange="renderCM()">
+          <option value="">All Priority</option><option>High</option><option>Medium</option><option>Low</option>
+        </select>
+        <input type="date" class="filter-input" id="cmDateFrom" onchange="renderCM()" placeholder="From"/>
+        <input type="date" class="filter-input" id="cmDateTo" onchange="renderCM()" placeholder="To"/>
+        <button class="btn btn-ghost btn-sm" onclick="clearFilters('cm')">Clear</button>
+        <button class="btn btn-accent btn-sm" onclick="openAddCM()"><i class="fas fa-plus"></i> Add CM</button>
+      </div>
+      <div class="kpi-grid" id="cmKpis" style="margin-bottom:20px"></div>
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card">
+          <div class="section-title" style="margin-bottom:12px">Priority Distribution</div>
+          <div class="chart-wrap"><canvas id="chartCMPriority"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="section-title" style="margin-bottom:12px">Category Breakdown</div>
+          <div class="chart-wrap"><canvas id="chartCMCat"></canvas></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-header"><div class="section-title">Corrective Maintenance <span>Register</span></div></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Date</th><th>Site</th><th>Category</th><th>Priority</th><th>Description</th><th>Assigned</th><th>Status</th></tr>
+            </thead>
+            <tbody id="cmTblBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PM PAGE ═══ -->
+    <div class="page" id="page-pm">
+      <div class="filters-row">
+        <select class="filter-select" id="pmSiteFilter" onchange="renderPM()"><option value="">All Sites</option></select>
+        <select class="filter-select" id="pmStatusFilter" onchange="renderPM()">
+          <option value="">All Status</option><option>Completed</option><option>In Progress</option><option>Pending</option><option>Overdue</option>
+        </select>
+        <select class="filter-select" id="pmFreqFilter" onchange="renderPM()">
+          <option value="">All Frequency</option><option>Weekly</option><option>Monthly</option><option>Quarterly</option><option>Annual</option>
+        </select>
+        <input type="date" class="filter-input" id="pmDateFrom" onchange="renderPM()"/>
+        <input type="date" class="filter-input" id="pmDateTo" onchange="renderPM()"/>
+        <button class="btn btn-ghost btn-sm" onclick="clearFilters('pm')">Clear</button>
+      </div>
+      <div class="kpi-grid" id="pmKpis" style="margin-bottom:20px"></div>
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card">
+          <div class="section-title" style="margin-bottom:12px">PM Status Overview</div>
+          <div class="chart-wrap"><canvas id="chartPMStatusPg"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="section-title" style="margin-bottom:12px">PM by Frequency</div>
+          <div class="chart-wrap"><canvas id="chartPMFreq"></canvas></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-header"><div class="section-title">Preventive Maintenance <span>Schedule</span></div></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Scheduled</th><th>Site</th><th>Category</th><th>Description</th><th>Assigned</th><th>Frequency</th><th>Status</th><th>Next Due</th></tr>
+            </thead>
+            <tbody id="pmTblBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TASKS PAGE ═══ -->
+    <div class="page" id="page-tasks">
+      <div class="filters-row">
+        <select class="filter-select" id="taskSiteFilter" onchange="renderTasks()"><option value="">All Sites</option></select>
+        <select class="filter-select" id="taskStatusFilter" onchange="renderTasks()">
+          <option value="">All Status</option><option>Open</option><option>Monitoring</option><option>Scheduled</option><option>Resolved</option><option>Closed</option>
+        </select>
+        <select class="filter-select" id="taskPriorityFilter" onchange="renderTasks()">
+          <option value="">All Priority</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option>
+        </select>
+        <input type="date" class="filter-input" id="taskDateFrom" onchange="renderTasks()"/>
+        <input type="date" class="filter-input" id="taskDateTo" onchange="renderTasks()"/>
+        <button class="btn btn-ghost btn-sm" onclick="clearFilters('task')">Clear</button>
+        <button class="btn btn-accent btn-sm" onclick="openAddTask()"><i class="fas fa-plus"></i> Add Task</button>
+      </div>
+      <div class="kpi-grid" id="taskKpis" style="margin-bottom:20px"></div>
+      <div class="card">
+        <div class="section-header"><div class="section-title">Daily <span>Tasks / Issues</span></div></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Site</th><th>Priority</th><th>Title</th><th>Assigned By</th><th>Assigned To</th><th>Start</th><th>Target</th><th>Status</th></tr>
+            </thead>
+            <tbody id="taskTblBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ DOCUMENTS PAGE ═══ -->
+    <div class="page" id="page-documents">
+      <div class="filters-row">
+        <select class="filter-select" id="docFreqFilter" onchange="renderDocuments()">
+          <option value="">All Types</option><option>Weekly</option><option>Monthly</option><option>Quarterly</option><option>Static</option>
+        </select>
+        <select class="filter-select" id="docStatusFilter" onchange="renderDocuments()">
+          <option value="">All Status</option><option>Pending</option><option>Submitted</option><option>Overdue</option><option>Under Review</option><option>Approved</option>
+        </select>
+        <input type="date" class="filter-input" id="docDateFrom" onchange="renderDocuments()"/>
+        <input type="date" class="filter-input" id="docDateTo" onchange="renderDocuments()"/>
+        <button class="btn btn-ghost btn-sm" onclick="clearFilters('doc')">Clear</button>
+      </div>
+      <div class="kpi-grid" id="docKpis" style="margin-bottom:20px"></div>
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card">
+          <div class="section-title" style="margin-bottom:12px">Document Status</div>
+          <div class="chart-wrap"><canvas id="chartDocStatus"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="section-title" style="margin-bottom:12px">By Frequency</div>
+          <div class="chart-wrap"><canvas id="chartDocFreq"></canvas></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-header"><div class="section-title">Document <span>Register</span></div></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>Doc ID</th><th>Document Name</th><th>Frequency</th><th>Due Date</th><th>Submitted</th><th>Status</th><th>Remarks</th></tr>
+            </thead>
+            <tbody id="docTblBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ ALERTS PAGE ═══ -->
+    <div class="page" id="page-alerts">
+      <div class="filters-row">
+        <select class="filter-select" id="alertSiteFilter" onchange="renderAlerts()"><option value="">All Sites</option></select>
+        <select class="filter-select" id="alertSeverityFilter" onchange="renderAlerts()">
+          <option value="">All Severity</option><option value="danger">Critical</option><option value="warn">Warning</option><option value="ok">Info</option>
+        </select>
+      </div>
+      <div id="alertsList"></div>
+    </div>
+
+    <!-- ═══ REPORTS PAGE ═══ -->
+    <div class="page" id="page-reports">
+      <div class="section-header" style="margin-bottom:24px">
+        <div class="section-title">Export <span>Reports</span></div>
+        <div class="filters-row" style="margin:0">
+          <select class="filter-select" id="rptSiteFilter">
+            <option value="">All Sites</option>
+          </select>
+          <input type="date" class="filter-input" id="rptDateFrom" placeholder="From Date"/>
+          <input type="date" class="filter-input" id="rptDateTo" placeholder="To Date"/>
+        </div>
+      </div>
+      <div class="grid-auto">
+        <div class="report-card">
+          <div class="report-icon" style="background:rgba(0,232,122,0.12);color:var(--accent)"><i class="fas fa-file-excel"></i></div>
+          <h4>CM Report (Excel)</h4>
+          <p>Full corrective maintenance register with all fields, status and remarks.</p>
+          <button class="btn btn-accent" onclick="exportExcel('cm')"><i class="fas fa-download"></i> Download Excel</button>
+        </div>
+        <div class="report-card">
+          <div class="report-icon" style="background:rgba(79,195,247,0.12);color:var(--blue)"><i class="fas fa-file-excel"></i></div>
+          <h4>PM Report (Excel)</h4>
+          <p>Preventive maintenance schedule with completion rates and next due dates.</p>
+          <button class="btn btn-accent" onclick="exportExcel('pm')"><i class="fas fa-download"></i> Download Excel</button>
+        </div>
+        <div class="report-card">
+          <div class="report-icon" style="background:rgba(255,140,66,0.12);color:var(--orange)"><i class="fas fa-file-excel"></i></div>
+          <h4>Budget & Invoices (Excel)</h4>
+          <p>Budget utilization, invoice register with all 5 stage details and amounts.</p>
+          <button class="btn btn-accent" onclick="exportExcel('budget')"><i class="fas fa-download"></i> Download Excel</button>
+        </div>
+        <div class="report-card">
+          <div class="report-icon" style="background:rgba(192,132,252,0.12);color:var(--purple)"><i class="fas fa-file-excel"></i></div>
+          <h4>Document Register (Excel)</h4>
+          <p>Document control register with submission dates, status and remarks.</p>
+          <button class="btn btn-accent" onclick="exportExcel('documents')"><i class="fas fa-download"></i> Download Excel</button>
+        </div>
+        <div class="report-card">
+          <div class="report-icon" style="background:rgba(255,77,106,0.12);color:var(--red)"><i class="fas fa-file-excel"></i></div>
+          <h4>Daily Tasks (Excel)</h4>
+          <p>All issues and daily tasks with assignment, priority and resolution notes.</p>
+          <button class="btn btn-accent" onclick="exportExcel('tasks')"><i class="fas fa-download"></i> Download Excel</button>
+        </div>
+        <div class="report-card">
+          <div class="report-icon" style="background:rgba(0,232,122,0.12);color:var(--accent)"><i class="fas fa-file-pdf"></i></div>
+          <h4>Full Operations Report (PDF)</h4>
+          <p>Comprehensive PDF report covering CM, PM, Budget, Documents and Tasks.</p>
+          <button class="btn btn-accent" onclick="exportPDF()"><i class="fas fa-download"></i> Download PDF</button>
+        </div>
+        <div class="report-card" style="border:1px solid rgba(255,140,66,0.3);background:linear-gradient(135deg,var(--card),rgba(255,140,66,0.05))">
+          <div class="report-icon" style="background:rgba(255,140,66,0.15);color:var(--orange)"><i class="fas fa-file-powerpoint"></i></div>
+          <h4 style="color:var(--orange)">Client Presentation (PPT)</h4>
+          <p>Professional PowerPoint — cover slide, executive summary, per-site breakdown, budget, invoices, CM/PM, documents & tasks. Client-ready.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+            <select class="filter-select" id="pptSiteFilter" style="flex:1;min-width:120px">
+              <option value="">All Sites</option>
+              <option>NPR</option><option>TWQ</option><option>JPJ</option><option>AHP</option><option>BG_KAFD</option><option>RED</option>
+            </select>
+            <input type="date" class="filter-input" id="pptDateFrom" placeholder="From" style="flex:1;min-width:120px"/>
+            <input type="date" class="filter-input" id="pptDateTo" placeholder="To" style="flex:1;min-width:120px"/>
+          </div>
+          <button class="btn btn-accent" style="background:var(--orange);color:#fff;width:100%" onclick="exportPPT()">
+            <i class="fas fa-file-powerpoint"></i> Generate PPT Report
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PROFILE PAGE ═══ -->
+    <div class="page" id="page-profile">
+      <div class="card" style="max-width:500px">
+        <div class="section-title" style="margin-bottom:24px">Account <span>Settings</span></div>
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--border)">
+          <div style="width:64px;height:64px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:24px;font-weight:800;color:var(--bg)" id="profileAvatar">?</div>
+          <div>
+            <div style="font-family:var(--font-head);font-size:18px;font-weight:800" id="profileName">--</div>
+            <div style="color:var(--text2);font-size:13px" id="profileRole">--</div>
+            <div style="color:var(--text3);font-size:12px" id="profileEmail">--</div>
+          </div>
+        </div>
+        <div class="section-title" style="font-size:14px;margin-bottom:16px">Change Password</div>
+        <div class="form-field" style="margin-bottom:12px">
+          <label>Current Password</label>
+          <input type="password" id="oldPwd"/>
+        </div>
+        <div class="form-field" style="margin-bottom:12px">
+          <label>New Password</label>
+          <input type="password" id="newPwd"/>
+        </div>
+        <div class="form-field" style="margin-bottom:20px">
+          <label>Confirm New Password</label>
+          <input type="password" id="confirmPwd"/>
+        </div>
+        <button class="btn btn-accent" onclick="changePassword()"><i class="fas fa-key"></i> Update Password</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ADD CM MODAL -->
+<div class="modal-overlay" id="modalAddCM">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3><i class="fas fa-wrench" style="color:var(--accent)"></i> Add Corrective Maintenance</h3>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modalAddCM')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-field">
+          <label>Site</label>
+          <select id="cmSite"><option>NPR</option><option>TWQ</option><option>JPJ</option><option>AHP</option><option>BG_KAFD</option><option>RED</option></select>
+        </div>
+        <div class="form-field">
+          <label>Category</label>
+          <select id="cmCat"><option>Electrical</option><option>Plumbing</option><option>HVAC</option><option>Mechanical</option><option>Civil</option><option>Cleaning</option><option>Landscaping</option><option>Agriculture</option><option>Miscellaneous</option></select>
+        </div>
+        <div class="form-field">
+          <label>Priority</label>
+          <select id="cmPriority"><option>High</option><option selected>Medium</option><option>Low</option></select>
+        </div>
+        <div class="form-field">
+          <label>Date</label>
+          <input type="date" id="cmDate"/>
+        </div>
+        <div class="form-field">
+          <label>Location</label>
+          <input type="text" id="cmLocation" placeholder="e.g. Block A - DB Room"/>
+        </div>
+        <div class="form-field">
+          <label>Assigned To</label>
+          <input type="text" id="cmAssigned" placeholder="Technician name"/>
+        </div>
+        <div class="form-field full">
+          <label>Description</label>
+          <textarea id="cmDesc" rows="3" placeholder="Describe the issue..."></textarea>
+        </div>
+        <div class="form-field full">
+          <label>Remarks</label>
+          <textarea id="cmRemarks" rows="2" placeholder="Any remarks..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalAddCM')">Cancel</button>
+      <button class="btn btn-accent" onclick="submitAddCM()"><i class="fas fa-save"></i> Save CM</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD TASK MODAL -->
+<div class="modal-overlay" id="modalAddTask">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3><i class="fas fa-tasks" style="color:var(--accent)"></i> Add Daily Task / Issue</h3>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modalAddTask')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-field">
+          <label>Site</label>
+          <select id="tSite"><option>NPR</option><option>TWQ</option><option>JPJ</option><option>AHP</option><option>BG_KAFD</option><option>RED</option></select>
+        </div>
+        <div class="form-field">
+          <label>Priority</label>
+          <select id="tPriority"><option>Critical</option><option>High</option><option selected>Medium</option><option>Low</option></select>
+        </div>
+        <div class="form-field full">
+          <label>Title</label>
+          <input type="text" id="tTitle" placeholder="Issue title..."/>
+        </div>
+        <div class="form-field">
+          <label>Assigned By</label>
+          <input type="text" id="tAssignBy" placeholder="FM Manager / Supervisor"/>
+        </div>
+        <div class="form-field">
+          <label>Assigned To</label>
+          <input type="text" id="tAssignTo" placeholder="Technician name"/>
+        </div>
+        <div class="form-field">
+          <label>Start Date</label>
+          <input type="date" id="tStart"/>
+        </div>
+        <div class="form-field">
+          <label>Target Date</label>
+          <input type="date" id="tTarget"/>
+        </div>
+        <div class="form-field full">
+          <label>Description</label>
+          <textarea id="tDesc" rows="3" placeholder="Describe the issue..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalAddTask')">Cancel</button>
+      <button class="btn btn-accent" onclick="submitAddTask()"><i class="fas fa-save"></i> Save Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toastContainer"></div>
+
+<script>
+// ════════════════════════════════════════════
+// ⚙️  CONFIG — APNA URL YAHAN PASTE KARO
+// ════════════════════════════════════════════
+// Apps Script → Deploy → Manage Deployments → Copy URL
+const API_URL = 'https://script.google.com/macros/s/AKfycbzHCvw8SIO820-d9A3y1Svl2lKT55UwpJjMpq072S5uy0OA2L9iIAtUbxqmSdTH9Kac/exec';
+// ─────────────────────────────────────────────
+
+let DB = null;
+let currentUser = null;
+let charts = {};
+
+// ════════════════════════════════════════════
+// THEME
+// ════════════════════════════════════════════
+const THEMES = { emerald:'', navy:'navy', sand:'sand', arctic:'arctic' };
+
+function setTheme(t, el) {
+  document.documentElement.setAttribute('data-theme', THEMES[t] || '');
+  document.querySelectorAll('.theme-dot,.theme-dot-sm').forEach(d => d.classList.remove('active'));
+  if (el) el.classList.add('active');
+  localStorage.setItem('fmTheme', t);
+  if (DB) setTimeout(renderAllCharts, 100);
+}
+
+// ════════════════════════════════════════════
+// API — JSONP (works local + GitHub + anywhere)
+// Google Apps Script CORS bypass
+// ════════════════════════════════════════════
+function apiCall(params) {
+  return new Promise((resolve) => {
+
+    // Validate URL first
+    if (!API_URL || API_URL.includes('YOUR_SCRIPT_ID') || API_URL.length < 50) {
+      resolve({ ok: false, error: 'API_URL not set! HTML file mein API_URL update karo.' });
+      return;
+    }
+
+    const cbName = 'fmCb_' + Date.now() + '_' + Math.floor(Math.random() * 999999);
+    let settled = false;
+
+    function cleanup() {
+      if (!settled) return false;
+      delete window[cbName];
+      const el = document.getElementById(cbName);
+      if (el) el.remove();
+      return true;
+    }
+
+    // Timeout: 25 seconds
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve({
+        ok: false,
+        error: '⏱ Timeout (25s). Check: 1) API_URL sahi hai? 2) Apps Script "Anyone" deploy hai? 3) Internet connection?'
+      });
+    }, 25000);
+
+    // JSONP callback
+    window[cbName] = function(data) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      cleanup();
+      resolve(data);
+    };
+
+    // Build URL with callback
+    const url = new URL(API_URL);
+    Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
+    url.searchParams.set('callback', cbName);
+
+    // Inject script tag
+    const script = document.createElement('script');
+    script.id = cbName;
+    script.src = url.toString();
+
+    // onerror — fires on true network errors (not on GAS redirects)
+    script.onerror = function() {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      cleanup();
+      resolve({
+        ok: false,
+        error: '❌ Network error. Possible causes:\n1. API_URL galat hai\n2. Script deploy nahi "Anyone"\n3. Internet nahi\n4. Browser ne block kiya (try Chrome)'
+      });
+    };
+
+    document.head.appendChild(script);
+  });
+}
+
+// Quick connectivity test
+async function pingAPI() {
+  const res = await apiCall({ action: 'ping' });
+  return res.ok === true;
+}
+
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+window.addEventListener('load', () => {
+  document.getElementById('loadingOverlay').style.display = 'none';
+
+  // Restore theme
+  const savedTheme = localStorage.getItem('fmTheme') || 'emerald';
+  const themeColors = { emerald:'#00e87a', navy:'#3d9eff', sand:'#f0a500', arctic:'#0055b3' };
+  document.querySelectorAll('.theme-dot,.theme-dot-sm').forEach(d => {
+    d.classList.toggle('active', d.style.background === themeColors[savedTheme]);
+  });
+  setTheme(savedTheme, null);
+
+  // Check session first
+  const session = sessionStorage.getItem('fmUser');
+  if (session) {
+    try {
+      currentUser = JSON.parse(session);
+      showApp();
+      return;
+    } catch(e) { sessionStorage.removeItem('fmUser'); }
+  }
+
+  // Show login + ping API to check connectivity
+  showLogin();
+  checkAPIConnection();
+});
+
+async function checkAPIConnection() {
+  const bar = document.getElementById('apiStatusBar');
+  const txt = document.getElementById('apiStatusText');
+  const btn = document.getElementById('loginBtn');
+
+  // Quick ping
+  const res = await apiCall({ action: 'ping' });
+
+  if (res.ok) {
+    if (bar) bar.style.cssText = 'background:rgba(0,232,122,0.08);border:1px solid rgba(0,232,122,0.25);border-radius:10px;padding:10px 14px;margin-bottom:18px;font-size:12px;display:flex;align-items:center;gap:8px';
+    if (txt) txt.innerHTML = '<span style="color:#00e87a"><i class="fas fa-check-circle"></i> API connected — ready to sign in</span>';
+    if (btn) btn.disabled = false;
+  } else {
+    if (bar) bar.style.cssText = 'background:rgba(255,77,106,0.08);border:1px solid rgba(255,77,106,0.3);border-radius:10px;padding:10px 14px;margin-bottom:18px;font-size:12px;display:flex;align-items:center;gap:8px;flex-direction:column;align-items:flex-start';
+    if (txt) txt.innerHTML = `<span style="color:#ff4d6a"><i class="fas fa-times-circle"></i> API connection failed</span>
+      <span style="color:rgba(255,255,255,0.5);font-size:11px;margin-top:2px">
+        Apps Script → Deploy → Who has access = <b style="color:#ffd166">Anyone</b> karo, phir URL update karo
+      </span>`;
+    // Still allow login attempt
+    if (btn) btn.disabled = false;
+  }
+}
+
+function showLogin() {
+  document.getElementById('loadingOverlay').style.display = 'none';
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('appShell').style.display = 'none';
+}
+
+function showApp() {
+  // ✅ INSTANT — login page gone immediately
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('loadingOverlay').style.display = 'none';
+  document.getElementById('appShell').style.display = 'block';
+
+  // Update user info
+  const u = currentUser;
+  const initials = (u.name || u.username || 'U').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  ['userAvatar','profileAvatar'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = initials;
+  });
+  const safe = (id, val) => { const el=document.getElementById(id); if(el) el.textContent = val||''; };
+  safe('userName', u.name);
+  safe('userRole', u.role);
+  safe('profileName', u.name);
+  safe('profileRole', u.role);
+  safe('profileEmail', u.email);
+
+  // Load data in background — inline spinner shows
+  showDataLoader('Syncing FM data from Google Sheets...');
+  loadData();
+}
+
+function showDataLoader(msg) {
+  const el = document.getElementById('dataLoader');
+  const txt = document.getElementById('dataLoaderText');
+  if (txt) txt.textContent = msg || 'Loading...';
+  if (el) el.classList.add('visible');
+}
+function hideDataLoader() {
+  const el = document.getElementById('dataLoader');
+  if (el) el.classList.remove('visible');
+}
+
+// ════════════════════════════════════════════
+// LOGIN / LOGOUT
+// ════════════════════════════════════════════
+async function doLogin() {
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value.trim();
+  const errEl = document.getElementById('loginError');
+  errEl.textContent = '';
+
+  if (!user || !pass) {
+    errEl.textContent = 'Username aur password daalna zaroori hai.';
+    return;
+  }
+
+  const btn = document.querySelector('.login-btn');
+  btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Verifying...';
+  btn.disabled = true;
+
+  const res = await apiCall({ action: 'login', user, pass });
+
+  if (res.ok) {
+    currentUser = res.user;
+    sessionStorage.setItem('fmUser', JSON.stringify(currentUser));
+    btn.innerHTML = '<i class="fas fa-check"></i> Welcome!';
+    // ✅ App FORAN — no delay, no black screen
+    showApp();
+  } else {
+    btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
+    btn.disabled = false;
+    // Show helpful error
+    const msg = res.error || 'Login failed.';
+    errEl.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${msg}`;
+
+    // If API error, show diagnostic
+    if (msg.includes('Timeout') || msg.includes('Network') || msg.includes('API_URL')) {
+      errEl.innerHTML += `<br><small style="opacity:0.7;font-size:10px">
+        💡 Fix: Apps Script → Deploy → Manage → Who has access = <b>Anyone</b>
+      </small>`;
+    }
+  }
+}
+
+document.getElementById('loginPass')?.addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+
+function logout() {
+  sessionStorage.removeItem('fmUser');
+  currentUser = null; DB = null;
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('loginPage').style.display = 'flex';
+  const btn = document.querySelector('.login-btn');
+  if (btn) { btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In'; btn.disabled = false; }
+}
+
+// ════════════════════════════════════════════
+// LOAD DATA
+// ════════════════════════════════════════════
+// ════════════════════════════════════════════
+// AUTO OVERDUE ENGINE
+// HTML khud date compare karta hai — agar date
+// guzar gayi aur status still open/pending/in progress
+// hai to:  1) DB mein locally update karo
+//          2) Google Sheet mein bhi updateRow call karo
+// ════════════════════════════════════════════
+async function autoCalculateOverdue() {
+  if (!DB) return;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const sheetUpdates = []; // {sheet, idCol, idVal, Status:'Overdue'}
+
+  // Helper: kya yeh date aaj se pehle hai?
+  function isPast(dateStr) {
+    if (!dateStr) return false;
+    const d = new Date(dateStr); d.setHours(0,0,0,0);
+    return d < today;
+  }
+
+  // ── CM: Open/In Progress jobs jinka koi completion date nahi aur date guzar gayi ──
+  DB.cm.forEach(r => {
+    if (['Open','In Progress'].includes(r.status) && isPast(r.date) && !r.completedDate) {
+      // CM ke liye "overdue" = job open hai aur create date se 7+ din guzar gaye
+      const created = new Date(r.date); created.setHours(0,0,0,0);
+      const daysDiff = Math.floor((today - created) / 86400000);
+      if (daysDiff >= 7) {
+        r.status = 'Overdue';
+        sheetUpdates.push({ sheet:'CM', idCol:'CM_ID', idVal:r.id, Status:'Overdue' });
+      }
+    }
+  });
+
+  // ── PM: Pending/In Progress jobs jinka scheduled date guzar gayi ──
+  DB.pm.forEach(r => {
+    if (['Pending','In Progress'].includes(r.status) && isPast(r.date)) {
+      r.status = 'Overdue';
+      sheetUpdates.push({ sheet:'PM', idCol:'PM_ID', idVal:r.id, Status:'Overdue' });
+    }
+  });
+
+  // ── Documents: Pending docs jinka due date guzar gayi ──
+  DB.documents.forEach(r => {
+    if (['Pending'].includes(r.status) && isPast(r.dueDate)) {
+      r.status = 'Overdue';
+      sheetUpdates.push({ sheet:'Documents', idCol:'Doc_ID', idVal:r.id, Status:'Overdue' });
+    }
+  });
+
+  // ── Daily Tasks: Open/Monitoring tasks jinka target date guzar gayi ──
+  DB.challenges.forEach(r => {
+    if (['open','monitoring','scheduled'].includes(r.status) && isPast(r.targetDate)) {
+      r.status = 'overdue';
+      r.statusLabel = 'Overdue';
+      sheetUpdates.push({ sheet:'Daily_Tasks', idCol:'Issue_ID', idVal:r.id, Status:'Overdue' });
+    }
+  });
+
+  // ── Invoices: Pending invoices jinka stage 30+ din se same ──
+  DB.invoices.forEach(r => {
+    if (r.stageStatus !== 'Paid') {
+      // stageDate = last stage date — agar 30 din se zada purani hai
+      if (r.stageDate && isPast(r.stageDate)) {
+        const sd = new Date(r.stageDate); sd.setHours(0,0,0,0);
+        const daysDiff = Math.floor((today - sd) / 86400000);
+        if (daysDiff >= 14 && r.stageStatus !== 'Delayed') {
+          r.stageStatus = 'Delayed';
+          sheetUpdates.push({ sheet:'Invoices', idCol:'Invoice_ID', idVal:r.invoiceNo, Overall_Status:'Delayed' });
+        }
+      }
+    }
+  });
+
+  // ── Google Sheet updates (background mein, silently) ──
+  if (sheetUpdates.length > 0) {
+    console.log(`Auto-overdue: ${sheetUpdates.length} records updating in sheet...`);
+    // Sequentially update — throttled to avoid quota issues
+    for (const upd of sheetUpdates) {
+      try {
+        await apiCall({ action:'updateRow', ...upd });
+        await new Promise(r => setTimeout(r, 200)); // 200ms delay between calls
+      } catch(e) {
+        console.warn('Sheet update failed for', upd.idVal, e);
+      }
+    }
+    if (sheetUpdates.length > 0) {
+      showToast(`⚡ ${sheetUpdates.length} record(s) auto-marked Overdue`, 'warning');
+    }
+  }
+}
+
+async function loadData() {
+  showDataLoader('Loading FM data...');
+  const res = await apiCall({ action:'bootstrap' });
+  hideDataLoader();
+
+  if (res.ok) {
+    DB = res;
+    await autoCalculateOverdue();
+    populateFilters();
+    renderDashboard();
+    renderBudget();
+    renderInvoicesPage();
+    renderCM();
+    renderPM();
+    renderTasks();
+    renderDocuments();
+    renderAlerts();
+    updateAlertBadge();
+  } else {
+    showToast('Failed to load data: ' + (res.error||'Unknown error'), 'error');
+  }
+}
+
+async function refreshData() {
+  if (!currentUser) return;
+  DB = null;
+  showDataLoader('Refreshing data...');
+  await loadData();
+  showToast('Data refreshed successfully');
+}
+
+// ════════════════════════════════════════════
+// POPULATE FILTERS
+// ════════════════════════════════════════════
+function populateFilters() {
+  const sites = ['NPR','TWQ','JPJ','AHP','BG_KAFD','RED'];
+  const ids = ['budgetSiteFilter','inv2SiteFilter','cmSiteFilter','pmSiteFilter','taskSiteFilter','alertSiteFilter','rptSiteFilter'];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    // keep first option
+    const first = el.options[0];
+    el.innerHTML = '';
+    el.appendChild(first);
+    sites.forEach(s => { const o = document.createElement('option'); o.value=s; o.textContent=s; el.appendChild(o); });
+  });
+  // Today's date for CM/Task add modals
+  const today = new Date().toISOString().slice(0,10);
+  ['cmDate','tStart'].forEach(id => { const el=document.getElementById(id); if(el) el.value=today; });
+}
+
+// ════════════════════════════════════════════
+// PAGE NAVIGATION
+// ════════════════════════════════════════════
+const PAGE_TITLES = {
+  dashboard:'Dashboard', budget:'Budget & Finance', invoices:'Invoices',
+  cm:'Corrective Maintenance', pm:'Preventive Maintenance', tasks:'Daily Tasks',
+  documents:'Document Register', alerts:'Alerts', reports:'Export Reports', profile:'Profile'
+};
+
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+page)?.classList.add('active');
+  document.querySelector(`.nav-item[onclick="showPage('${page}')"]`)?.classList.add('active');
+  document.getElementById('pageTitle').textContent = PAGE_TITLES[page] || page;
+  closeSidebar();
+  window.scrollTo(0,0);
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarBackdrop').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarBackdrop').classList.remove('open');
+}
+
+// ════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════
+function fmtDate(d) { if(!d) return '--'; return d.slice(0,10); }
+function fmtMoney(n) { return 'SAR ' + Number(n||0).toLocaleString(); }
+function fmtM(n) { return (Number(n||0)/1000000).toFixed(2) + 'M'; }
+
+function statusBadge(s) {
+  if (!s) return '<span class="badge badge-gray">—</span>';
+  const sl = s.toLowerCase();
+  if (sl==='closed'||sl==='completed'||sl==='paid'||sl==='submitted'||sl==='approved'||sl==='resolved') return `<span class="badge badge-green">${s}</span>`;
+  if (sl==='open'||sl==='overdue'||sl==='delayed') return `<span class="badge badge-red">${s}</span>`;
+  if (sl==='in progress'||sl==='monitoring') return `<span class="badge badge-blue">${s}</span>`;
+  if (sl==='pending'||sl==='scheduled') return `<span class="badge badge-yellow">${s}</span>`;
+  return `<span class="badge badge-gray">${s}</span>`;
+}
+
+function priorityBadge(p) {
+  const pl = (p||'').toLowerCase();
+  if (pl==='critical') return `<span class="badge badge-red"><span class="dot dot-red"></span>${p}</span>`;
+  if (pl==='high') return `<span class="badge badge-orange"><span class="dot dot-orange"></span>${p}</span>`;
+  if (pl==='medium') return `<span class="badge badge-yellow"><span class="dot dot-yellow"></span>${p}</span>`;
+  return `<span class="badge badge-gray"><span class="dot"></span>${p||'Low'}</span>`;
+}
+
+function getChart(id, type, data, opts={}) {
+  const canvas = document.getElementById(id);
+  if (!canvas) return;
+  if (charts[id]) charts[id].destroy();
+  charts[id] = new Chart(canvas, {
+    type, data,
+    options: {
+      responsive:true, maintainAspectRatio:true,
+      plugins:{ legend:{ labels:{ color: getComputedStyle(document.documentElement).getPropertyValue('--text').trim() || '#e8f5ee', font:{ family:'DM Sans', size:12 } } } },
+      scales: type==='bar' || type==='line' ? {
+        x:{ ticks:{ color: getComputedStyle(document.documentElement).getPropertyValue('--text2').trim() || '#9abcaa' }, grid:{ color:'rgba(255,255,255,0.05)' } },
+        y:{ ticks:{ color: getComputedStyle(document.documentElement).getPropertyValue('--text2').trim() || '#9abcaa' }, grid:{ color:'rgba(255,255,255,0.05)' } }
+      } : {},
+      ...opts
+    }
+  });
+  return charts[id];
+}
+
+const CHART_COLORS = ['#00e87a','#4fc3f7','#ffd166','#ff4d6a','#c084fc','#ff8c42','#a3e635','#38bdf8'];
+const CHART_COLORS_ALPHA = CHART_COLORS.map(c => c + '88');
+
+function countBy(arr, key) {
+  const m = {};
+  arr.forEach(r => { const v = r[key]||'Unknown'; m[v]=(m[v]||0)+1; });
+  return m;
+}
+function filterByDate(arr, dateKey, from, to) {
+  return arr.filter(r => {
+    const d = r[dateKey]||'';
+    if (from && d < from) return false;
+    if (to && d > to) return false;
+    return true;
+  });
+}
+
+// ════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════
+function renderDashboard() {
+  if (!DB) return;
+  const {cm,pm,invoices,budget,challenges,alerts} = DB;
+
+  // KPIs
+  const openCM = cm.filter(r=>r.status==='Open'||r.status==='In Progress').length;
+  const overduePM = pm.filter(r=>r.status==='Overdue').length;
+  const pendingInv = invoices.filter(r=>r.stageStatus!=='Paid').length;
+  const overdueDocs = DB.documents.filter(r=>r.status==='Overdue').length;
+  const openTasks = challenges.filter(r=>r.status==='open'||r.status==='monitoring').length;
+  const totalBudget = budget.reduce((s,r)=>s+r.total,0);
+  const usedBudget = budget.reduce((s,r)=>s+r.used,0);
+  const budgetPct = totalBudget > 0 ? Math.round((usedBudget/totalBudget)*100) : 0;
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi-card" style="--kpi-color:var(--accent)" onclick="showPage('cm')">
+      <div class="kpi-label">Open CM Jobs</div>
+      <div class="kpi-value">${openCM}</div>
+      <div class="kpi-sub">${cm.filter(r=>r.status==='Overdue').length} overdue</div>
+      <i class="fas fa-wrench kpi-icon"></i>
+    </div>
+    <div class="kpi-card" style="--kpi-color:var(--yellow)" onclick="showPage('pm')">
+      <div class="kpi-label">PM Overdue</div>
+      <div class="kpi-value">${overduePM}</div>
+      <div class="kpi-sub">${pm.filter(r=>r.status==='Pending').length} pending</div>
+      <i class="fas fa-calendar-check kpi-icon"></i>
+    </div>
+    <div class="kpi-card" style="--kpi-color:var(--orange)" onclick="showPage('invoices')">
+      <div class="kpi-label">Pending Invoices</div>
+      <div class="kpi-value">${pendingInv}</div>
+      <div class="kpi-sub">${invoices.filter(r=>r.stageStatus==='Delayed').length} delayed</div>
+      <i class="fas fa-file-invoice kpi-icon"></i>
+    </div>
+    <div class="kpi-card" style="--kpi-color:var(--red)" onclick="showPage('documents')">
+      <div class="kpi-label">Overdue Docs</div>
+      <div class="kpi-value">${overdueDocs}</div>
+      <div class="kpi-sub">${DB.documents.filter(r=>r.status==='Pending').length} pending</div>
+      <i class="fas fa-folder kpi-icon"></i>
+    </div>
+    <div class="kpi-card" style="--kpi-color:var(--blue)" onclick="showPage('tasks')">
+      <div class="kpi-label">Active Tasks</div>
+      <div class="kpi-value">${openTasks}</div>
+      <div class="kpi-sub">${challenges.filter(r=>r.priority==='critical').length} critical</div>
+      <i class="fas fa-tasks kpi-icon"></i>
+    </div>
+    <div class="kpi-card" style="--kpi-color:var(--purple)" onclick="showPage('budget')">
+      <div class="kpi-label">Budget Used</div>
+      <div class="kpi-value">${budgetPct}%</div>
+      <div class="kpi-sub">${fmtM(usedBudget)} of ${fmtM(totalBudget)} SAR</div>
+      <i class="fas fa-chart-pie kpi-icon"></i>
+    </div>
+  `;
+
+  renderAllCharts();
+
+  // Alerts preview
+  const alertsEl = document.getElementById('dashAlerts');
+  const recent = alerts.slice(0,4);
+  alertsEl.innerHTML = recent.length ? recent.map(a => alertHTML(a)).join('') : '<div class="no-data"><i class="fas fa-check-circle"></i>No active alerts</div>';
+}
+
+function renderAllCharts() {
+  if (!DB) return;
+  const {cm,pm,budget,documents,challenges} = DB;
+
+  // CM Status donut
+  const cmStat = countBy(cm,'status');
+  getChart('chartCMStatus','doughnut',{
+    labels:Object.keys(cmStat),
+    datasets:[{data:Object.values(cmStat),backgroundColor:CHART_COLORS,borderWidth:0,hoverOffset:6}]
+  });
+
+  // PM Status donut
+  const pmStat = countBy(pm,'status');
+  getChart('chartPMStatus','doughnut',{
+    labels:Object.keys(pmStat),
+    datasets:[{data:Object.values(pmStat),backgroundColor:CHART_COLORS,borderWidth:0,hoverOffset:6}]
+  });
+
+  // CM by Site bar
+  const cmSite = countBy(cm,'site');
+  getChart('chartCMSite','bar',{
+    labels:Object.keys(cmSite),
+    datasets:[{label:'CM Jobs',data:Object.values(cmSite),backgroundColor:CHART_COLORS[0]+'88',borderColor:CHART_COLORS[0],borderWidth:2,borderRadius:6}]
+  },{plugins:{legend:{display:false}}});
+
+  // Budget bar
+  const budgetLabels = budget.map(b=>b.site);
+  getChart('chartBudgetBar','bar',{
+    labels:budgetLabels,
+    datasets:[
+      {label:'Approved (M SAR)',data:budget.map(b=>b.total),backgroundColor:'#ffffff15',borderColor:'#ffffff30',borderWidth:1,borderRadius:4},
+      {label:'Used (M SAR)',data:budget.map(b=>b.used),backgroundColor:CHART_COLORS[0]+'99',borderColor:CHART_COLORS[0],borderWidth:2,borderRadius:4}
+    ]
+  },{plugins:{legend:{display:true}}});
+}
+
+// ════════════════════════════════════════════
+// BUDGET PAGE
+// ════════════════════════════════════════════
+function renderBudget() {
+  if (!DB) return;
+  const site = document.getElementById('budgetSiteFilter').value;
+  let budget = DB.budget;
+  let invoices = DB.invoices;
+  if (site) { budget = budget.filter(b=>b.site===site); invoices = invoices.filter(i=>i.site===site); }
+
+  const totalApproved = budget.reduce((s,b)=>s+b.total,0);
+  const totalUsed = budget.reduce((s,b)=>s+b.used,0);
+  const totalRemaining = totalApproved - totalUsed;
+  const avgUtil = budget.length ? Math.round(budget.reduce((s,b)=>s+b.pct,0)/budget.length) : 0;
+
+  const totalInvAmt = invoices.reduce((s,i)=>s+Number(i.amount||0),0);
+  const paidInv = invoices.filter(i=>i.stageStatus==='Paid').reduce((s,i)=>s+Number(i.amount||0),0);
+  const pendingInv = totalInvAmt - paidInv;
+
+  document.getElementById('budgetKpis').innerHTML = `
+    <div class="kpi-card" style="--kpi-color:var(--accent)">
+      <div class="kpi-label">Total Approved Budget</div>
+      <div class="kpi-value">${fmtM(totalApproved)}</div>
+      <div class="kpi-sub">SAR across all sites</div>
+      <i class="fas fa-coins kpi-icon"></i>
+    </div>
+    <div class="kpi-card" style="--kpi-color:var(--orange)">
+      <div class="kpi-label">Total Used</div>
+      <div class="kpi-value">${fmtM(totalUsed)}</div>
+      <div class="kpi-sub">${avgUtil}% average utilization</div>
+      <i class="fas fa-chart-bar kpi-icon"></i>
+    </div>
+    <div class="kpi-card" style="--kpi-color:var(--blue)">
+      <div class="kpi-label">Remaining Budget</div>
+      <div class="kpi-value">${fmtM(totalRemaining)}</div>
+      <div class="kpi-sub">Available balance</div>
+      <i class="fas fa-wallet kpi-icon"></i>
+    </div>
+    <div class="kpi-card" style="--kpi-color:var(--yellow)">
+      <div class="kpi-label">Invoice Amount (Total)</div>
+      <div class="kpi-value">${fmtMoney(totalInvAmt)}</div>
+      <div class="kpi-sub">${fmtMoney(pendingInv)} pending payment</div>
+      <i class="fas fa-file-invoice-dollar kpi-icon"></i>
+    </div>
+  `;
+
+  // Site budget cards
+  const cardsEl = document.getElementById('budgetSiteCards');
+  cardsEl.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px">
+    ${budget.map(b => {
+      const pct = Math.min(b.pct, 100);
+      const color = pct >= 80 ? 'var(--red)' : pct >= 65 ? 'var(--yellow)' : 'var(--accent)';
+      return `<div class="card card-sm">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div style="font-family:var(--font-head);font-size:16px;font-weight:800">${b.site}</div>
+          <div style="font-family:var(--font-head);font-size:20px;font-weight:800;color:${color}">${b.pct}%</div>
+        </div>
+        <div class="progress-bar" style="margin-bottom:10px">
+          <div class="progress-fill" style="width:${pct}%;background:${color}"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">
+          <div><div style="color:var(--text2)">Approved</div><div style="font-weight:700">${fmtM(b.total)} SAR</div></div>
+          <div><div style="color:var(--text2)">Used</div><div style="font-weight:700">${fmtM(b.used)} SAR</div></div>
+          <div><div style="color:var(--text2)">Remaining</div><div style="font-weight:700;color:${color}">${fmtM(b.total-b.used)} SAR</div></div>
+          <div><div style="color:var(--text2)">Status</div><div>${statusBadge(pct>=80?'Overdue':pct>=65?'Warning':'On Track')}</div></div>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+
+  // Invoice pipeline
+  const stages = [
+    {label:'Timesheet\nIssued', key:'stage1', stageVal:'Stage 1'},
+    {label:'BG Approval', key:'stage2', stageVal:'Stage 2'},
+    {label:'Work Confirm', key:'stage3', stageVal:'Stage 3'},
+    {label:'VAT Invoice', key:'stage4', stageVal:'Stage 4'},
+    {label:'Finance\nPayment', key:'stage5', stageVal:'Stage 5'},
+  ];
+  const pipelineEl = document.getElementById('invoicePipeline');
+  pipelineEl.innerHTML = stages.map((st,i) => {
+    const inStage = invoices.filter(inv => inv.stage === st.stageVal || (i===4 && inv.stageStatus==='Paid'));
+    const delayed = inStage.filter(inv=>inv.stageStatus==='Delayed').length;
+    const amt = inStage.reduce((s,inv)=>s+Number(inv.amount||0),0);
+    return `<div class="pipeline-step ${delayed>0?'has-delayed':''}">
+      ${i<4?`<div class="ps-arrow"><i class="fas fa-chevron-right"></i></div>`:''}
+      <div class="ps-count ${delayed>0?'pipeline-delayed':''}" style="color:${inStage.length>0?'var(--accent)':'var(--text3)'}">${inStage.length}</div>
+      <div class="ps-label">${st.label.replace('\n','<br>')}</div>
+      ${amt>0?`<div class="ps-amount">${fmtMoney(amt)}</div>`:''}
+      ${delayed>0?`<div style="font-size:10px;color:var(--red);margin-top:2px">${delayed} delayed</div>`:''}
+    </div>`;
+  }).join('');
+
+  // Invoice status chart
+  const invStat = countBy(invoices,'stageStatus');
+  if (document.getElementById('chartInvStatus')) {
+    if(charts['chartInvStatus']) charts['chartInvStatus'].destroy();
+    charts['chartInvStatus'] = new Chart(document.getElementById('chartInvStatus'),{
+      type:'doughnut',
+      data:{ labels:Object.keys(invStat), datasets:[{data:Object.values(invStat),backgroundColor:CHART_COLORS,borderWidth:0}] },
+      options:{ responsive:true, maintainAspectRatio:true, plugins:{ legend:{ labels:{ color:'var(--text)' } } } }
+    });
+  }
+
+  // Invoice amount by site
+  const invAmtBySite = {};
+  invoices.forEach(i=>{ invAmtBySite[i.site]=(invAmtBySite[i.site]||0)+Number(i.amount||0); });
+  if (document.getElementById('chartInvAmount')) {
+    if(charts['chartInvAmount']) charts['chartInvAmount'].destroy();
+    charts['chartInvAmount'] = new Chart(document.getElementById('chartInvAmount'),{
+      type:'bar',
+      data:{ labels:Object.keys(invAmtBySite), datasets:[{label:'Amount (SAR)',data:Object.values(invAmtBySite),backgroundColor:CHART_COLORS[2]+'88',borderColor:CHART_COLORS[2],borderWidth:2,borderRadius:6}] },
+      options:{ responsive:true, maintainAspectRatio:true, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:'var(--text2)'},grid:{display:false}}, y:{ticks:{color:'var(--text2)'},grid:{color:'rgba(255,255,255,0.05)'}} } }
+    });
+  }
+
+  renderInvoiceTable();
+}
+
+function renderInvoiceTable() {
+  if (!DB) return;
+  const statusF = document.getElementById('invStatusFilter')?.value || '';
+  let inv = DB.invoices;
+  if (statusF) inv = inv.filter(i=>i.stageStatus===statusF);
+  document.getElementById('invoiceTblBody').innerHTML = inv.map(i=>`
+    <tr>
+      <td><b>${i.invoiceNo}</b></td>
+      <td>${i.site}</td>
+      <td>${i.vendor}</td>
+      <td><b>${fmtMoney(i.amount)}</b></td>
+      <td><span class="badge badge-gray">${i.stage}</span></td>
+      <td>${statusBadge(i.stageStatus)}</td>
+    </tr>`).join('') || '<tr><td colspan="6" class="no-data">No invoices found</td></tr>';
+}
+
+// ════════════════════════════════════════════
+// INVOICES PAGE
+// ════════════════════════════════════════════
+function renderInvoicesPage() {
+  if (!DB) return;
+  const site = document.getElementById('inv2SiteFilter')?.value||'';
+  const status = document.getElementById('inv2StatusFilter')?.value||'';
+  let inv = DB.invoices;
+  if (site) inv = inv.filter(i=>i.site===site);
+  if (status) inv = inv.filter(i=>i.stageStatus===status);
+
+  const total = inv.reduce((s,i)=>s+Number(i.amount||0),0);
+  const paid = inv.filter(i=>i.stageStatus==='Paid').reduce((s,i)=>s+Number(i.amount||0),0);
+  const pending = inv.filter(i=>i.stageStatus!=='Paid').reduce((s,i)=>s+Number(i.amount||0),0);
+  const delayed = inv.filter(i=>i.stageStatus==='Delayed').length;
+
+  document.getElementById('invPageKpis').innerHTML = `
+    <div class="kpi-card" style="--kpi-color:var(--accent)"><div class="kpi-label">Total Invoice Value</div><div class="kpi-value">${fmtMoney(total)}</div><i class="fas fa-file-invoice-dollar kpi-icon"></i></div>
+    <div class="kpi-card" style="--kpi-color:var(--blue)"><div class="kpi-label">Paid</div><div class="kpi-value">${fmtMoney(paid)}</div><i class="fas fa-check-circle kpi-icon"></i></div>
+    <div class="kpi-card" style="--kpi-color:var(--yellow)"><div class="kpi-label">Pending Payment</div><div class="kpi-value">${fmtMoney(pending)}</div><i class="fas fa-clock kpi-icon"></i></div>
+    <div class="kpi-card" style="--kpi-color:var(--red)"><div class="kpi-label">Delayed Invoices</div><div class="kpi-value">${delayed}</div><div class="kpi-sub">Need attention</div><i class="fas fa-exclamation-triangle kpi-icon"></i></div>
+  `;
+
+  // We need raw invoice data from DB — map to full stages
+  const rawInv = DB.invoices.filter(i => (!site||i.site===site) && (!status||i.stageStatus===status));
+  document.getElementById('invPageBody').innerHTML = rawInv.map(i=>`
+    <tr>
+      <td><b>${i.invoiceNo}</b></td>
+      <td>${i.site}</td>
+      <td>${i.vendor}</td>
+      <td><b>${fmtMoney(i.amount)}</b></td>
+      <td><span class="badge badge-gray">S1</span></td>
+      <td><span class="badge badge-gray">S2</span></td>
+      <td><span class="badge badge-gray">S3</span></td>
+      <td><span class="badge badge-gray">S4</span></td>
+      <td>${i.stageDate?`<span class="badge badge-green">${fmtDate(i.stageDate)}</span>`:'<span class="badge badge-gray">—</span>'}</td>
+      <td>${statusBadge(i.stageStatus)}</td>
+    </tr>`).join('') || '<tr><td colspan="10" class="no-data">No invoices</td></tr>';
+}
+
+// ════════════════════════════════════════════
+// CM PAGE
+// ════════════════════════════════════════════
+function renderCM() {
+  if (!DB) return;
+  const site = document.getElementById('cmSiteFilter')?.value||'';
+  const status = document.getElementById('cmStatusFilter')?.value||'';
+  const priority = document.getElementById('cmPriorityFilter')?.value||'';
+  const from = document.getElementById('cmDateFrom')?.value||'';
+  const to = document.getElementById('cmDateTo')?.value||'';
+
+  let cm = DB.cm;
+  if (site) cm = cm.filter(r=>r.site===site);
+  if (status) cm = cm.filter(r=>r.status===status);
+  if (priority) cm = cm.filter(r=>r.priority===priority);
+  cm = filterByDate(cm,'date',from,to);
+
+  const open = cm.filter(r=>r.status==='Open').length;
+  const inProg = cm.filter(r=>r.status==='In Progress').length;
+  const closed = cm.filter(r=>r.status==='Closed').length;
+  const overdue = cm.filter(r=>r.status==='Overdue').length;
+
+  document.getElementById('cmKpis').innerHTML = `
+    <div class="kpi-card" style="--kpi-color:var(--red)"><div class="kpi-label">Open</div><div class="kpi-value">${open}</div><i class="fas fa-exclamation-circle kpi-icon"></i></div>
+    <div class="kpi-card" style="--kpi-color:var(--blue)"><div class="kpi-label">In Progress</div><div class="kpi-value">${inProg}</div><i class="fas fa-spinner kpi-icon"></i></div>
+    <div class="kpi-card" style="--kpi-color:var(--accent)"><div class="kpi-label">Closed</div><div class="kpi-value">${closed}</div><i class="fas fa-check-circle kpi-icon"></i></div>
+    <div class="kpi-card" style="--kpi-color:var(--orange)"><div class="kpi-label">Overdue</div><div class="kpi-value">${overdue}</div><i class="fas fa-clock kpi-icon"></i></div>
+  `;
+
+  // Priority chart
+  const prior = countBy(cm,'priority');
+  getChart('chartCMPriority','doughnut',{labels:Object.keys(prior),datasets:[{data:Object.values(prior),backgroundColor:[CHART_COLORS[3],CHART_COLORS[2],CHART_COLORS[1],CHART_COLORS[0]],borderWidth:0}]});
+
+  // Category chart
+  const cat = countBy(cm,'category');
+  getChart('chartCMCat','bar',{
+    labels:Object.keys(cat),
+    datasets:[{label:'Jobs',data:Object.values(cat),backgroundColor:CHART_COLORS.map(c=>c+'88'),borderColor:CHART_COLORS,borderWidth:2,borderRadius:6}]
+  },{plugins:{legend:{display:false}},indexAxis:'y'});
+
+  document.getElementById('cmTblBody').innerHTML = cm.map(r=>`
+    <tr>
+      <td><b style="color:var(--accent)">${r.id}</b></td>
+      <td>${fmtDate(r.date)}</td>
+      <td>${r.site}</td>
+      <td>${r.category}</td>
+      <td>${priorityBadge(r.priority)}</td>
+      <td style="max-width:200px">${r.description}</td>
+      <td>${r.assigned||'—'}</td>
+      <td>${statusBadge(r.status)}</td>
+    </tr>`).join('') || '<tr><td colspan="8"><div class="no-data"><i class="fas fa-search"></i>No records found</div></td></tr>';
+}
+
+// ════════════════════════════════════════════
+// PM PAGE
+// ════════════════════════════════════════════
+function renderPM() {
+  if (!DB) return;
+  const site = document.getElementById('pmSiteFilter')?.value||'';
+  const status = document.getElementById('pmStatusFilter')?.value||'';
+  const freq = document.getElementById('pmFreqFilter')?.value||'';
+  const from = document.getElementById('pmDateFrom')?.value||'';
+  const to = document.getElementById('pmDateTo')?.value||'';
+
+  let pm = DB.pm;
+  if (site) pm = pm.filter(r=>r.site===site);
+  if (status) pm = pm.filter(r=>r.status===status);
+  if (freq) pm = pm.filter(r=>r.frequency===freq);
+  pm = filterByDate(pm,'date',from,to);
+
+  const completed = pm.filter(r=>r.status==='Completed').length;
+  const pending = pm.filter(r=>r.status==='Pending').length;
+  const inProg = pm.filter(r=>r.status==='In Progress').length;
+  const overdue = pm.filter(r=>r.status==='Overdue').length;
+  const compPct = pm.length ? Math.round((completed/pm.length)*100) : 0;
+
+  document.getElementById('pmKpis').innerHTML = `
+    <div class="kpi-card" style="--kpi-color:var(--accent)"><div class="kpi-label">Completed</div><div class="kpi-value">${completed}</div><div class="kpi-sub">${compPct}% completion rate</div><i class="fas fa-check-circle kpi-icon"></i></div>
+    <div class="kpi-card" style="--kpi-color:var(--yellow)"><div class="kpi-label">Pending</div><div class="kpi-value">${pending}</div><i class="fas fa-clock kpi-icon"></i></div>
+    <div class="kpi-card" style="--kpi-color:var(--blue)"><div class="kpi-label">In Progress</div><div class="kpi-value">${inProg}</div><i class="fas fa-spinner kpi-icon"></i></div>
+    <div class="kpi-card" style="--kpi-color:var(--red)"><div class="kpi-label">Overdue</div><div class="kpi-value">${overdue}</div><i class="fas fa-exclamation-triangle kpi-icon"></i></div>
+  `;
+
+  const pmStat = countBy(pm,'status');
+  getChart('chartPMStatusPg','doughnut',{labels:Object.keys(pmStat),datasets:[{data:Object.values(pmStat),backgroundColor:CHART_COLORS,borderWidth:0}]});
+
+  const pmFreq = countBy(pm,'frequency');
+  getChart('chartPMFreq','bar',{
+    labels:Object.keys(pmFreq),
+    datasets:[{label:'Tasks',data:Object.values(pmFreq),backgroundColor:CHART_COLORS[1]+'88',borderColor:CHART_COLORS[1],borderWidth:2,borderRadius:6}]
+  },{plugins:{legend:{display:false}}});
+
+  document.getElementById('pmTblBody').innerHTML = pm.map(r=>`
+    <tr>
+      <td><b style="color:var(--accent)">${r.id}</b></td>
+      <td>${fmtDate(r.date)}</td>
+      <td>${r.site}</td>
+      <td>${r.category}</td>
+      <td style="max-width:180px">${r.description}</td>
+      <td>${r.assigned||'—'}</td>
+      <td><span class="badge badge-gray">${r.frequency}</span></td>
+      <td>${statusBadge(r.status)}</td>
+      <td>${r.nextDue?`<span style="color:var(--yellow)">${fmtDate(r.nextDue)}</span>`:'—'}</td>
+    </tr>`).join('') || '<tr><td colspan="9"><div class="no-data"><i class="fas fa-search"></i>No records found</div></td></tr>';
+}
+
+// ════════════════════════════════════════════
+// TASKS PAGE
+// ════════════════════════════════════════════
+function renderTasks() {
+  if (!DB) return;
+  const site = document.getElementById('taskSiteFilter')?.value||'';
+  const status = document.getElementById('taskStatusFilter')?.value||'';
+  const priority = document.getElementById('taskPriorityFilter')?.value||'';
+  const from = document.getElementById('taskDateFrom')?.value||'';
+  const to = document.getElementById('taskDateTo')?.value||'';
+
+  let tasks = DB.challenges;
+  if (site) tasks = tasks.filter(r=>r.site===site);
+  if (status) tasks = tasks.filter(r=>r.statusLabel.toLowerCase()===status.toLowerCase());
+  if (priority) tasks = tasks.filter(r=>r.priority.toLowerCase()===priority.toLowerCase());
+  tasks = filterByDate(tasks,'startDate',from,to);
+
+  const critical = tasks.filter(r=>r.priority==='critical').length;
+  const high = tasks.filter(r=>r.priority==='high').length;
+  const open = tasks.filter(r=>r.status==='open').length;
+  const monitoring = tasks.filter(r=>r.status==='monitoring').length;
+
+  document.getElementById('taskKpis').innerHTML = `
+    <div class="kpi-card" style="--kpi-color:var(--red)"><div class="kpi-label">Critical</div><div class="kpi-value">${critical}</div><i class="fas fa-fire kpi-icon"></i></div>
+    <div class="kpi-card" style="--kpi-color:var(--orange)"><div class="kpi-label">High Priority</div><div class="kpi-value">${high}</div><i class="fas fa-arrow-up kpi-icon"></i></div>
+    <div class="kpi-card" style="--kpi-color:var(--yellow)"><div class="kpi-label">Open</div><div class="kpi-value">${open}</div><i class="fas fa-door-open kpi-icon"></i></div>
+    <div class="kpi-card" style="--kpi-color:var(--blue)"><div class="kpi-label">Monitoring</div><div class="kpi-value">${monitoring}</div><i class="fas fa-eye kpi-icon"></i></div>
+  `;
+
+  document.getElementById('taskTblBody').innerHTML = tasks.map(r=>`
+    <tr>
+      <td><b style="color:var(--accent)">${r.id}</b></td>
+      <td>${r.site}</td>
+      <td>${priorityBadge(r.priority)}</td>
+      <td><b>${r.title}</b></td>
+      <td>${r.assignBy||'—'}</td>
+      <td>${r.assignTo||'—'}</td>
+      <td>${fmtDate(r.startDate)}</td>
+      <td>${r.targetDate?`<span style="color:var(--yellow)">${fmtDate(r.targetDate)}</span>`:'—'}</td>
+      <td>${statusBadge(r.statusLabel)}</td>
+    </tr>`).join('') || '<tr><td colspan="9"><div class="no-data"><i class="fas fa-search"></i>No tasks found</div></td></tr>';
+}
+
+// ════════════════════════════════════════════
+// DOCUMENTS PAGE
+// ════════════════════════════════════════════
+function renderDocuments() {
+  if (!DB) return;
+  const freq = document.getElementById('docFreqFilter')?.value||'';
+  const status = document.getElementById('docStatusFilter')?.value||'';
+  const from = document.getElementById('docDateFrom')?.value||'';
+  const to = document.getElementById('docDateTo')?.value||'';
+
+  let docs = DB.documents;
+  if (freq) docs = docs.filter(d=>d.freq===freq);
+  if (status) docs = docs.filter(d=>d.status===status);
+  docs = filterByDate(docs,'dueDate',from,to);
+
+  const overdue = docs.filter(d=>d.status==='Overdue').length;
+  const pending = docs.filter(d=>d.status==='Pending').length;
+  const submitted = docs.filter(d=>d.status==='Submitted'||d.status==='Approved').length;
+
+  document.getElementById('docKpis').innerHTML = `
+    <div class="kpi-card" style="--kpi-color:var(--red)"><div class="kpi-label">Overdue</div><div class="kpi-value">${overdue}</div><i class="fas fa-exclamation-circle kpi-icon"></i></div>
+    <div class="kpi-card" style="--kpi-color:var(--yellow)"><div class="kpi-label">Pending</div><div class="kpi-value">${pending}</div><i class="fas fa-clock kpi-icon"></i></div>
+    <div class="kpi-card" style="--kpi-color:var(--accent)"><div class="kpi-label">Submitted/Approved</div><div class="kpi-value">${submitted}</div><i class="fas fa-check-circle kpi-icon"></i></div>
+    <div class="kpi-card" style="--kpi-color:var(--blue)"><div class="kpi-label">Total</div><div class="kpi-value">${docs.length}</div><i class="fas fa-folder kpi-icon"></i></div>
+  `;
+
+  const docStat = countBy(docs,'status');
+  getChart('chartDocStatus','doughnut',{labels:Object.keys(docStat),datasets:[{data:Object.values(docStat),backgroundColor:CHART_COLORS,borderWidth:0}]});
+
+  const docFreq = countBy(docs,'freq');
+  getChart('chartDocFreq','doughnut',{labels:Object.keys(docFreq),datasets:[{data:Object.values(docFreq),backgroundColor:CHART_COLORS.slice(2),borderWidth:0}]});
+
+  document.getElementById('docTblBody').innerHTML = docs.map(d=>`
+    <tr>
+      <td><b style="color:var(--accent)">${d.id}</b></td>
+      <td><b>${d.name}</b></td>
+      <td><span class="badge badge-gray">${d.freq}</span></td>
+      <td>${d.dueDate?`<span style="color:${d.status==='Overdue'?'var(--red)':'inherit'}">${fmtDate(d.dueDate)}</span>`:'—'}</td>
+      <td>${d.submitDate||'—'}</td>
+      <td>${statusBadge(d.status)}</td>
+      <td style="max-width:200px;color:var(--text2);font-size:12px">${d.remarks||'—'}</td>
+    </tr>`).join('') || '<tr><td colspan="7"><div class="no-data"><i class="fas fa-search"></i>No documents found</div></td></tr>';
+}
+
+// ════════════════════════════════════════════
+// ALERTS
+// ════════════════════════════════════════════
+function alertHTML(a) {
+  const cls = a.severity==='danger'?'alert-critical': a.severity==='warn'?'alert-warning':'alert-info';
+  const icon = a.severity==='danger'?'fa-exclamation-triangle': a.severity==='warn'?'fa-exclamation-circle':'fa-info-circle';
+  return `<div class="alert-item ${cls}">
+    <div class="alert-icon"><i class="fas ${icon}"></i></div>
+    <div style="flex:1">
+      <div class="alert-title">${a.title}</div>
+      <div class="alert-msg">${a.msg}</div>
+      <div class="alert-meta"><i class="fas fa-map-marker-alt"></i> ${a.site} &nbsp;·&nbsp; <i class="fas fa-calendar"></i> ${fmtDate(a.date)}</div>
+    </div>
+  </div>`;
+}
+
+function renderAlerts() {
+  if (!DB) return;
+  const site = document.getElementById('alertSiteFilter')?.value||'';
+  const sev = document.getElementById('alertSeverityFilter')?.value||'';
+  let alerts = DB.alerts;
+  if (site) alerts = alerts.filter(a=>a.site===site||a.site==='All Sites');
+  if (sev) alerts = alerts.filter(a=>a.severity===sev);
+
+  document.getElementById('alertsList').innerHTML = alerts.length
+    ? alerts.map(alertHTML).join('')
+    : '<div class="no-data"><i class="fas fa-check-circle"></i>No active alerts</div>';
+}
+
+function updateAlertBadge() {
+  if (!DB) return;
+  const cnt = DB.alerts.length;
+  const badge = document.getElementById('alertBadge');
+  if (badge) badge.textContent = cnt > 0 ? cnt : '';
+}
+
+// ════════════════════════════════════════════
+// CLEAR FILTERS
+// ════════════════════════════════════════════
+function clearFilters(type) {
+  const maps = {
+    cm: ['cmSiteFilter','cmStatusFilter','cmPriorityFilter','cmDateFrom','cmDateTo'],
+    pm: ['pmSiteFilter','pmStatusFilter','pmFreqFilter','pmDateFrom','pmDateTo'],
+    task: ['taskSiteFilter','taskStatusFilter','taskPriorityFilter','taskDateFrom','taskDateTo'],
+    doc: ['docFreqFilter','docStatusFilter','docDateFrom','docDateTo'],
+  };
+  (maps[type]||[]).forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  const fns = { cm:renderCM, pm:renderPM, task:renderTasks, doc:renderDocuments };
+  if (fns[type]) fns[type]();
+}
+
+// ════════════════════════════════════════════
+// MODALS
+// ════════════════════════════════════════════
+function openAddCM() {
+  document.getElementById('modalAddCM').classList.add('open');
+}
+function openAddTask() {
+  document.getElementById('modalAddTask').classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); });
+});
+
+async function submitAddCM() {
+  const params = {
+    action:'addCM',
+    site: document.getElementById('cmSite').value,
+    category: document.getElementById('cmCat').value,
+    priority: document.getElementById('cmPriority').value,
+    date: document.getElementById('cmDate').value,
+    location: document.getElementById('cmLocation').value,
+    assigned: document.getElementById('cmAssigned').value,
+    description: document.getElementById('cmDesc').value,
+    remarks: document.getElementById('cmRemarks').value,
+    createdBy: currentUser?.username||'admin',
+  };
+  if (!params.description) { showToast('Please enter a description','error'); return; }
+  showToast('Saving CM...');
+  const res = await apiCall(params);
+  if (res.ok) {
+    showToast('✓ CM added: ' + res.id);
+    closeModal('modalAddCM');
+    await refreshData();
+  } else {
+    showToast('Error: ' + res.error, 'error');
+  }
+}
+
+async function submitAddTask() {
+  const params = {
+    action:'addDailyTask',
+    Site: document.getElementById('tSite').value,
+    Priority: document.getElementById('tPriority').value,
+    Title: document.getElementById('tTitle').value,
+    Assigned_By: document.getElementById('tAssignBy').value,
+    Assigned_To: document.getElementById('tAssignTo').value,
+    Start_Date: document.getElementById('tStart').value,
+    Target_Date: document.getElementById('tTarget').value,
+    Description: document.getElementById('tDesc').value,
+    Status: 'Open',
+  };
+  if (!params.Title) { showToast('Please enter a title','error'); return; }
+  showToast('Saving task...');
+  const res = await apiCall(params);
+  if (res.ok) {
+    showToast('✓ Task added: ' + res.id);
+    closeModal('modalAddTask');
+    await refreshData();
+  } else {
+    showToast('Error: ' + res.error, 'error');
+  }
+}
+
+// ════════════════════════════════════════════
+// CHANGE PASSWORD
+// ════════════════════════════════════════════
+async function changePassword() {
+  const oldPwd = document.getElementById('oldPwd').value;
+  const newPwd = document.getElementById('newPwd').value;
+  const confirmPwd = document.getElementById('confirmPwd').value;
+  if (!oldPwd||!newPwd||!confirmPwd) { showToast('Fill all fields','error'); return; }
+  if (newPwd !== confirmPwd) { showToast('Passwords do not match','error'); return; }
+  if (newPwd.length < 4) { showToast('Password too short','error'); return; }
+
+  const res = await apiCall({ action:'changePassword', username:currentUser.username, oldPwd, newPwd });
+  if (res.ok) {
+    showToast('✓ Password changed successfully');
+    document.getElementById('oldPwd').value='';
+    document.getElementById('newPwd').value='';
+    document.getElementById('confirmPwd').value='';
+  } else {
+    showToast(res.error||'Failed to change password','error');
+  }
+}
+
+// ════════════════════════════════════════════
+// EXPORT EXCEL
+// ════════════════════════════════════════════
+function getFilteredData(type) {
+  if (!DB) return [];
+  const site = document.getElementById('rptSiteFilter')?.value||'';
+  const from = document.getElementById('rptDateFrom')?.value||'';
+  const to = document.getElementById('rptDateTo')?.value||'';
+  let data;
+  switch(type) {
+    case 'cm': data = DB.cm; break;
+    case 'pm': data = DB.pm; break;
+    case 'budget': data = DB.invoices; break;
+    case 'documents': data = DB.documents; break;
+    case 'tasks': data = DB.challenges; break;
+    default: return [];
+  }
+  if (site) data = data.filter(r=>(r.site||r.Site||'')===site);
+  if (from||to) {
+    const dk = type==='cm'?'date':type==='pm'?'date':type==='budget'?'stageDate':type==='documents'?'dueDate':'startDate';
+    data = filterByDate(data,dk,from,to);
+  }
+  return data;
+}
+
+function exportExcel(type) {
+  if (!DB) { showToast('No data loaded','error'); return; }
+  const wb = XLSX.utils.book_new();
+  const data = getFilteredData(type);
+
+  let ws;
+  if (type==='cm') {
+    const rows = [['CM ID','Date','Site','Category','Priority','Description','Location','Assigned To','Status','Completion Date','Root Cause','Remarks']];
+    data.forEach(r=>rows.push([r.id,r.date,r.site,r.category,r.priority,r.description,r.location,r.assigned,r.status,r.completedDate||'',r.rootCause||'',r.remarks||'']));
+    ws = XLSX.utils.aoa_to_sheet(rows);
+    XLSX.utils.book_append_sheet(wb, ws, 'CM Register');
+  } else if (type==='pm') {
+    const rows = [['PM ID','Scheduled','Site','Category','Description','Assigned','Frequency','Status','Completion Date','Next Due','Remarks']];
+    data.forEach(r=>rows.push([r.id,r.date,r.site,r.category,r.description,r.assigned,r.frequency,r.status,r.completedDate||'',r.nextDue||'',r.remarks||'']));
+    ws = XLSX.utils.aoa_to_sheet(rows);
+    XLSX.utils.book_append_sheet(wb, ws, 'PM Schedule');
+  } else if (type==='budget') {
+    // Budget sheet
+    const budgetRows = [['Site','Approved Budget (SAR)','Used (SAR)','Remaining (SAR)','Utilization %']];
+    DB.budget.forEach(b=>budgetRows.push([b.site,b.total*1000000,b.used*1000000,(b.total-b.used)*1000000,b.pct+'%']));
+    ws = XLSX.utils.aoa_to_sheet(budgetRows);
+    XLSX.utils.book_append_sheet(wb, ws, 'Budget');
+    // Invoice sheet
+    const invRows = [['Invoice ID','Site','Vendor','Amount (SAR)','Stage','Status']];
+    data.forEach(r=>invRows.push([r.invoiceNo,r.site,r.vendor,r.amount,r.stage,r.stageStatus]));
+    const ws2 = XLSX.utils.aoa_to_sheet(invRows);
+    XLSX.utils.book_append_sheet(wb, ws2, 'Invoices');
+  } else if (type==='documents') {
+    const rows = [['Doc ID','Document Name','Frequency','Site','Due Date','Submitted Date','Status','Remarks']];
+    data.forEach(r=>rows.push([r.id,r.name,r.freq,r.site,r.dueDate,r.submitDate,r.status,r.remarks||'']));
+    ws = XLSX.utils.aoa_to_sheet(rows);
+    XLSX.utils.book_append_sheet(wb, ws, 'Document Register');
+  } else if (type==='tasks') {
+    const rows = [['Issue ID','Site','Priority','Title','Description','Assigned By','Assigned To','Start Date','Target Date','Status','Resolution Notes']];
+    data.forEach(r=>rows.push([r.id,r.site,r.priority,r.title,r.desc,r.assignBy,r.assignTo,r.startDate,r.targetDate,r.statusLabel,r.resolution||'']));
+    ws = XLSX.utils.aoa_to_sheet(rows);
+    XLSX.utils.book_append_sheet(wb, ws, 'Daily Tasks');
+  }
+
+  const fname = `FM_${type.toUpperCase()}_Report_${new Date().toISOString().slice(0,10)}.xlsx`;
+  XLSX.writeFile(wb, fname);
+  showToast('✓ Excel report downloaded: ' + fname);
+}
+
+// ════════════════════════════════════════════
+// EXPORT PDF (print-based)
+// ════════════════════════════════════════════
+function exportPDF() {
+  if (!DB) { showToast('No data loaded','error'); return; }
+  const site = document.getElementById('rptSiteFilter')?.value||'All Sites';
+  const from = document.getElementById('rptDateFrom')?.value||'';
+  const to = document.getElementById('rptDateTo')?.value||'';
+  const dateRange = from||to ? `${from||'Start'} to ${to||'Today'}` : 'All Dates';
+
+  const {cm,pm,budget,documents,challenges,invoices} = DB;
+
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"/>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Segoe UI',sans-serif;font-size:12px;color:#0d1f35;background:#fff;padding:20px;}
+    h1{font-size:22px;margin-bottom:4px;color:#0d3a1f;}
+    .meta{color:#666;font-size:11px;margin-bottom:24px;}
+    h2{font-size:15px;background:#0d3a1f;color:#fff;padding:8px 12px;border-radius:4px;margin:20px 0 10px;}
+    table{width:100%;border-collapse:collapse;margin-bottom:16px;}
+    th{background:#e8f5ee;font-size:10px;text-transform:uppercase;padding:7px 10px;text-align:left;border:1px solid #cde;color:#0d3a1f;}
+    td{padding:6px 10px;border:1px solid #dde;font-size:11px;}
+    tr:nth-child(even){background:#f7fffe;}
+    .kpi-row{display:flex;gap:12px;margin-bottom:20px;}
+    .kpi{flex:1;border:1px solid #cde;border-radius:6px;padding:12px;text-align:center;}
+    .kpi .val{font-size:24px;font-weight:bold;color:#00853e;}
+    .kpi .lbl{font-size:10px;color:#666;margin-top:4px;}
+    .footer{margin-top:30px;text-align:center;color:#999;font-size:10px;border-top:1px solid #eee;padding-top:12px;}
+    @media print{@page{margin:15mm;} body{padding:0;}}
+  </style></head><body>
+  <h1>FM Operations Report</h1>
+  <div class="meta">Site: ${site} &nbsp;|&nbsp; Period: ${dateRange} &nbsp;|&nbsp; Generated: ${new Date().toLocaleString('en-US')}</div>
+
+  <div class="kpi-row">
+    <div class="kpi"><div class="val">${cm.filter(r=>r.status==='Open'||r.status==='In Progress').length}</div><div class="lbl">Active CM Jobs</div></div>
+    <div class="kpi"><div class="val">${pm.filter(r=>r.status==='Overdue').length}</div><div class="lbl">PM Overdue</div></div>
+    <div class="kpi"><div class="val">${documents.filter(d=>d.status==='Overdue').length}</div><div class="lbl">Overdue Docs</div></div>
+    <div class="kpi"><div class="val">${challenges.filter(r=>r.status==='open').length}</div><div class="lbl">Open Tasks</div></div>
+    <div class="kpi"><div class="val">${Math.round(budget.reduce((s,b)=>s+(b.used/b.total*100),0)/budget.length)}%</div><div class="lbl">Avg Budget Used</div></div>
+  </div>
+
+  <h2>Budget Summary</h2>
+  <table><thead><tr><th>Site</th><th>Approved (SAR)</th><th>Used (SAR)</th><th>Remaining</th><th>Utilization</th></tr></thead><tbody>
+    ${budget.map(b=>`<tr><td><b>${b.site}</b></td><td>SAR ${(b.total*1000000).toLocaleString()}</td><td>SAR ${(b.used*1000000).toLocaleString()}</td><td>SAR ${((b.total-b.used)*1000000).toLocaleString()}</td><td><b>${b.pct}%</b></td></tr>`).join('')}
+  </tbody></table>
+
+  <h2>Corrective Maintenance (CM)</h2>
+  <table><thead><tr><th>ID</th><th>Date</th><th>Site</th><th>Category</th><th>Priority</th><th>Description</th><th>Status</th></tr></thead><tbody>
+    ${cm.map(r=>`<tr><td>${r.id}</td><td>${r.date}</td><td>${r.site}</td><td>${r.category}</td><td>${r.priority}</td><td>${r.description}</td><td>${r.status}</td></tr>`).join('')}
+  </tbody></table>
+
+  <h2>Preventive Maintenance (PM)</h2>
+  <table><thead><tr><th>ID</th><th>Scheduled</th><th>Site</th><th>Description</th><th>Frequency</th><th>Status</th><th>Next Due</th></tr></thead><tbody>
+    ${pm.map(r=>`<tr><td>${r.id}</td><td>${r.date}</td><td>${r.site}</td><td>${r.description}</td><td>${r.frequency}</td><td>${r.status}</td><td>${r.nextDue||'—'}</td></tr>`).join('')}
+  </tbody></table>
+
+  <h2>Invoice Register</h2>
+  <table><thead><tr><th>Invoice ID</th><th>Site</th><th>Vendor</th><th>Amount (SAR)</th><th>Stage</th><th>Status</th></tr></thead><tbody>
+    ${invoices.map(i=>`<tr><td>${i.invoiceNo}</td><td>${i.site}</td><td>${i.vendor}</td><td>${Number(i.amount).toLocaleString()}</td><td>${i.stage}</td><td>${i.stageStatus}</td></tr>`).join('')}
+  </tbody></table>
+
+  <h2>Document Register</h2>
+  <table><thead><tr><th>Doc ID</th><th>Document</th><th>Frequency</th><th>Due Date</th><th>Status</th></tr></thead><tbody>
+    ${documents.map(d=>`<tr><td>${d.id}</td><td>${d.name}</td><td>${d.freq}</td><td>${d.dueDate}</td><td>${d.status}</td></tr>`).join('')}
+  </tbody></table>
+
+  <h2>Daily Tasks / Issues</h2>
+  <table><thead><tr><th>ID</th><th>Site</th><th>Priority</th><th>Title</th><th>Assigned To</th><th>Status</th></tr></thead><tbody>
+    ${challenges.map(r=>`<tr><td>${r.id}</td><td>${r.site}</td><td>${r.priority}</td><td>${r.title}</td><td>${r.assignTo||'—'}</td><td>${r.statusLabel}</td></tr>`).join('')}
+  </tbody></table>
+
+  <div class="footer">FM Operations Platform v2.0 &nbsp;|&nbsp; Confidential &nbsp;|&nbsp; ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</div>
+  <script>window.onload=()=>{window.print();}<\/script>
+  </body></html>`;
+
+  const w = window.open('','_blank');
+  w.document.write(html);
+  w.document.close();
+  showToast('✓ PDF report opened — use browser Print to save as PDF');
+}
+
+// ════════════════════════════════════════════
+// EXPORT PPT — Client Presentation
+// Pure HTML slides, "Save as PPT" via browser
+// ════════════════════════════════════════════
+function exportPPT() {
+  if (!DB) { showToast('No data loaded','error'); return; }
+
+  const siteF  = document.getElementById('pptSiteFilter')?.value || '';
+  const fromF  = document.getElementById('pptDateFrom')?.value  || '';
+  const toF    = document.getElementById('pptDateTo')?.value    || '';
+  const period = fromF || toF ? `${fromF||'Start'} → ${toF||'Today'}` : 'All Period';
+  const genDate = new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+
+  // Filter data
+  let cm   = DB.cm;
+  let pm   = DB.pm;
+  let inv  = DB.invoices;
+  let bud  = DB.budget;
+  let docs = DB.documents;
+  let tasks= DB.challenges;
+
+  if (siteF) {
+    cm   = cm.filter(r=>r.site===siteF);
+    pm   = pm.filter(r=>r.site===siteF);
+    inv  = inv.filter(r=>r.site===siteF);
+    bud  = bud.filter(r=>r.site===siteF);
+    tasks= tasks.filter(r=>r.site===siteF);
+  }
+  if (fromF||toF) {
+    cm   = filterByDate(cm,'date',fromF,toF);
+    pm   = filterByDate(pm,'date',fromF,toF);
+  }
+
+  const sites = [...new Set([...cm.map(r=>r.site),...pm.map(r=>r.site),...inv.map(r=>r.site)])];
+  const allSites = siteF ? [siteF] : ['NPR','TWQ','JPJ','AHP','BG_KAFD','RED'];
+
+  // Helpers
+  const M = n => (Number(n||0)/1000000).toFixed(2)+'M';
+  const money = n => 'SAR '+Number(n||0).toLocaleString();
+  const pct = (a,b) => b>0?Math.round((a/b)*100):0;
+
+  // KPI calcs
+  const totalBudget = bud.reduce((s,b)=>s+b.total,0);
+  const totalUsed   = bud.reduce((s,b)=>s+b.used,0);
+  const totalInvAmt = inv.reduce((s,i)=>s+Number(i.amount||0),0);
+  const paidInv     = inv.filter(i=>i.stageStatus==='Paid').reduce((s,i)=>s+Number(i.amount||0),0);
+  const pendingInv  = totalInvAmt - paidInv;
+  const openCM      = cm.filter(r=>['Open','In Progress','Overdue'].includes(r.status)).length;
+  const closedCM    = cm.filter(r=>r.status==='Closed').length;
+  const overduePM   = pm.filter(r=>r.status==='Overdue').length;
+  const completedPM = pm.filter(r=>r.status==='Completed').length;
+  const overdueDocs = docs.filter(d=>d.status==='Overdue').length;
+  const pendingDocs = docs.filter(d=>d.status==='Pending').length;
+  const openTasks   = tasks.filter(r=>['open','monitoring'].includes(r.status)).length;
+  const critTasks   = tasks.filter(r=>r.priority==='critical').length;
+
+  // Slide builder helper
+  function slide(content, cls='') {
+    return `<div class="slide ${cls}">${content}</div>`;
+  }
+
+  // Per-site summary rows
+  const siteRows = allSites.map(s => {
+    const sb  = bud.find(b=>b.site===s);
+    const scm = cm.filter(r=>r.site===s);
+    const spm = pm.filter(r=>r.site===s);
+    const si  = inv.filter(r=>r.site===s);
+    const siAmt = si.reduce((t,i)=>t+Number(i.amount||0),0);
+    const siPaid= si.filter(i=>i.stageStatus==='Paid').reduce((t,i)=>t+Number(i.amount||0),0);
+    return `<tr>
+      <td><b>${s}</b></td>
+      <td>${sb?M(sb.total*1000000)+'M SAR':'—'}</td>
+      <td>${sb?sb.pct+'%':'—'}</td>
+      <td>${scm.filter(r=>r.status==='Open'||r.status==='Overdue').length} open / ${scm.filter(r=>r.status==='Closed').length} closed</td>
+      <td>${spm.filter(r=>r.status==='Completed').length} done / ${spm.filter(r=>r.status==='Overdue').length} overdue</td>
+      <td>${si.length} inv / ${money(siPaid)} paid</td>
+    </tr>`;
+  }).join('');
+
+  // Invoice pipeline breakdown
+  const stageMap = {'Stage 1':0,'Stage 2':0,'Stage 3':0,'Stage 4':0,'Stage 5':0};
+  inv.forEach(i=>{if(stageMap[i.stage]!==undefined) stageMap[i.stage]++;});
+
+  // Top CM issues
+  const topCM = cm.filter(r=>r.priority==='High'||r.priority==='Critical').slice(0,6);
+  // Top open tasks
+  const topTasks = tasks.filter(r=>['critical','high'].includes(r.priority)).slice(0,6);
+
+  const html = `<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"/>
+<title>FM Operations Report — ${siteF||'All Sites'} — ${period}</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Inter',Arial,sans-serif;background:#1a1a2e;color:#fff;}
+
+  .slide {
+    width:100vw; min-height:100vh;
+    display:flex; flex-direction:column;
+    justify-content:center; align-items:center;
+    padding:60px 80px;
+    page-break-after:always;
+    position:relative; overflow:hidden;
+  }
+
+  /* ── SLIDE 1: Cover ── */
+  .cover {
+    background:linear-gradient(135deg,#0b1a14 0%,#0d2a1a 40%,#112218 100%);
+    text-align:center;
+  }
+  .cover::before {
+    content:''; position:absolute; top:-100px; right:-100px;
+    width:500px; height:500px; border-radius:50%;
+    background:radial-gradient(circle,rgba(0,232,122,0.15),transparent 70%);
+  }
+  .cover::after {
+    content:''; position:absolute; bottom:-100px; left:-100px;
+    width:400px; height:400px; border-radius:50%;
+    background:radial-gradient(circle,rgba(0,184,95,0.1),transparent 70%);
+  }
+  .cover-badge {
+    background:rgba(0,232,122,0.15); border:1px solid rgba(0,232,122,0.4);
+    color:#00e87a; padding:8px 24px; border-radius:30px;
+    font-size:13px; font-weight:600; letter-spacing:2px; text-transform:uppercase;
+    margin-bottom:32px; display:inline-block;
+  }
+  .cover h1 {
+    font-size:64px; font-weight:900; line-height:1.05;
+    letter-spacing:-2px; margin-bottom:12px;
+    background:linear-gradient(135deg,#fff 40%,#00e87a);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .cover h2 { font-size:28px; font-weight:300; color:rgba(255,255,255,0.6); margin-bottom:40px; }
+  .cover-meta {
+    display:flex; gap:40px; justify-content:center; flex-wrap:wrap;
+    font-size:14px; color:rgba(255,255,255,0.5);
+  }
+  .cover-meta span { display:flex; align-items:center; gap:8px; }
+  .cover-meta b { color:#00e87a; font-weight:600; }
+
+  /* ── SLIDE 2+: Standard ── */
+  .std { background:linear-gradient(160deg,#0f1923 0%,#0b1620 100%); align-items:flex-start; }
+  .slide-header {
+    width:100%; display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:36px; padding-bottom:20px;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .slide-num {
+    font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:2px;
+    color:rgba(255,255,255,0.3);
+  }
+  .slide-title { font-size:36px; font-weight:800; letter-spacing:-1px; }
+  .slide-title span { color:#00e87a; }
+  .slide-period { font-size:12px; color:rgba(255,255,255,0.4); }
+
+  /* KPI row */
+  .kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; width:100%; margin-bottom:28px; }
+  .kpi-box {
+    background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);
+    border-radius:16px; padding:20px 22px; position:relative; overflow:hidden;
+  }
+  .kpi-box::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:var(--c,#00e87a); }
+  .kpi-box .lbl { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; color:rgba(255,255,255,0.4); margin-bottom:8px; }
+  .kpi-box .val { font-size:40px; font-weight:800; letter-spacing:-2px; color:#fff; font-variant-numeric:tabular-nums; }
+  .kpi-box .sub { font-size:12px; color:rgba(255,255,255,0.4); margin-top:6px; }
+  .kpi-box .ico { position:absolute; right:16px; top:50%; transform:translateY(-50%); font-size:36px; opacity:0.07; }
+
+  /* Table */
+  .ppt-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .ppt-table thead th {
+    background:rgba(0,232,122,0.1); color:#00e87a;
+    font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1px;
+    padding:10px 14px; text-align:left;
+  }
+  .ppt-table tbody tr { border-bottom:1px solid rgba(255,255,255,0.05); }
+  .ppt-table tbody tr:hover { background:rgba(255,255,255,0.02); }
+  .ppt-table td { padding:10px 14px; color:rgba(255,255,255,0.85); }
+
+  /* Progress bars */
+  .prog-row { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .prog-label { width:80px; font-size:12px; font-weight:700; color:#fff; flex-shrink:0; }
+  .prog-bar { flex:1; height:10px; background:rgba(255,255,255,0.08); border-radius:10px; overflow:hidden; }
+  .prog-fill { height:100%; border-radius:10px; }
+  .prog-val { width:60px; font-size:12px; font-weight:700; text-align:right; }
+
+  /* Badge */
+  .pb { display:inline-block; padding:3px 10px; border-radius:20px; font-size:10px; font-weight:700; text-transform:uppercase; }
+  .pb-g { background:rgba(0,232,122,0.15); color:#00e87a; }
+  .pb-r { background:rgba(255,77,106,0.15); color:#ff4d6a; }
+  .pb-y { background:rgba(255,209,102,0.15); color:#ffd166; }
+  .pb-b { background:rgba(79,195,247,0.15); color:#4fc3f7; }
+  .pb-o { background:rgba(255,140,66,0.15); color:#ff8c42; }
+
+  /* 2-col layout */
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:24px; width:100%; }
+  .panel { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:16px; padding:22px; }
+  .panel h3 { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:rgba(255,255,255,0.4); margin-bottom:16px; }
+
+  /* Divider */
+  .divider { width:100%; height:1px; background:rgba(255,255,255,0.07); margin:20px 0; }
+
+  /* Pipeline steps */
+  .pipe { display:flex; gap:0; width:100%; margin:20px 0; }
+  .pipe-step {
+    flex:1; text-align:center; padding:16px 8px;
+    background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07);
+    border-right:none; position:relative;
+  }
+  .pipe-step:last-child { border-right:1px solid rgba(255,255,255,0.07); border-radius:0 12px 12px 0; }
+  .pipe-step:first-child { border-radius:12px 0 0 12px; }
+  .pipe-step.active { background:rgba(0,232,122,0.08); border-color:rgba(0,232,122,0.2); }
+  .pipe-step.delayed { background:rgba(255,77,106,0.08); border-color:rgba(255,77,106,0.2); }
+  .pipe-cnt { font-size:28px; font-weight:800; margin-bottom:4px; }
+  .pipe-lbl { font-size:10px; text-transform:uppercase; letter-spacing:0.5px; color:rgba(255,255,255,0.4); }
+
+  /* Slide footer */
+  .slide-footer {
+    position:absolute; bottom:24px; left:80px; right:80px;
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:10px; color:rgba(255,255,255,0.2);
+    border-top:1px solid rgba(255,255,255,0.06); padding-top:12px;
+  }
+
+  @media print {
+    @page { size:landscape; margin:0; }
+    .slide { min-height:100vh; page-break-after:always; }
+    body { background:#0b1a14; }
+  }
+  @media screen {
+    .slide { min-height:100vh; border-bottom:4px solid rgba(0,232,122,0.15); }
+  }
+  .no-print { position:fixed; top:20px; right:20px; z-index:999; display:flex; gap:10px; }
+  .np-btn {
+    padding:10px 20px; border:none; border-radius:8px; cursor:pointer;
+    font-family:'Inter',sans-serif; font-weight:700; font-size:13px;
+  }
+  @media print { .no-print { display:none; } }
+</style>
+</head><body>
+
+<div class="no-print">
+  <button class="np-btn" style="background:#00e87a;color:#0b1a14" onclick="window.print()">🖨 Print / Save PPT</button>
+  <button class="np-btn" style="background:rgba(255,255,255,0.1);color:#fff" onclick="window.close()">✕ Close</button>
+</div>
+
+<!-- ══════════════════════════════
+  SLIDE 1: COVER
+══════════════════════════════ -->
+<div class="slide cover">
+  <div class="cover-badge">Confidential — Client Report</div>
+  <h1>FM Operations<br>Report</h1>
+  <h2>${siteF ? siteF + ' Site' : 'All Sites — Portfolio Overview'}</h2>
+  <div class="cover-meta">
+    <span>📅 Period: <b>${period}</b></span>
+    <span>🏢 Sites: <b>${siteF||'NPR · TWQ · JPJ · AHP · BG_KAFD · RED'}</b></span>
+    <span>📊 Generated: <b>${genDate}</b></span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+  SLIDE 2: EXECUTIVE SUMMARY
+══════════════════════════════ -->
+<div class="slide std">
+  <div class="slide-header">
+    <div>
+      <div class="slide-num">Slide 02</div>
+      <div class="slide-title">Executive <span>Summary</span></div>
+    </div>
+    <div class="slide-period">${period}</div>
+  </div>
+
+  <div class="kpi-row" style="grid-template-columns:repeat(6,1fr)">
+    <div class="kpi-box" style="--c:#00e87a">
+      <div class="lbl">Total Budget</div>
+      <div class="val" style="font-size:26px">${M(totalBudget*1000000)}</div>
+      <div class="sub">SAR Approved</div>
+    </div>
+    <div class="kpi-box" style="--c:#ff8c42">
+      <div class="lbl">Budget Used</div>
+      <div class="val" style="font-size:26px">${pct(totalUsed,totalBudget)}%</div>
+      <div class="sub">${M(totalUsed*1000000)} SAR</div>
+    </div>
+    <div class="kpi-box" style="--c:#4fc3f7">
+      <div class="lbl">Invoices</div>
+      <div class="val" style="font-size:26px">${inv.length}</div>
+      <div class="sub">${money(totalInvAmt)}</div>
+    </div>
+    <div class="kpi-box" style="--c:#ff4d6a">
+      <div class="lbl">Open CM</div>
+      <div class="val" style="font-size:26px">${openCM}</div>
+      <div class="sub">${closedCM} closed</div>
+    </div>
+    <div class="kpi-box" style="--c:#ffd166">
+      <div class="lbl">PM Overdue</div>
+      <div class="val" style="font-size:26px">${overduePM}</div>
+      <div class="sub">${completedPM} done</div>
+    </div>
+    <div class="kpi-box" style="--c:#c084fc">
+      <div class="lbl">Critical Tasks</div>
+      <div class="val" style="font-size:26px">${critTasks}</div>
+      <div class="sub">${openTasks} active</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="panel">
+      <h3>Budget Utilization by Site</h3>
+      ${bud.map(b=>{
+        const p=Math.min(b.pct,100);
+        const c=p>=80?'#ff4d6a':p>=65?'#ffd166':'#00e87a';
+        return `<div class="prog-row">
+          <div class="prog-label">${b.site}</div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${p}%;background:${c}"></div></div>
+          <div class="prog-val" style="color:${c}">${b.pct}%</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="panel">
+      <h3>Key Highlights</h3>
+      <div style="display:flex;flex-direction:column;gap:12px;font-size:13px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="color:#00e87a;font-size:18px">✓</span>
+          <span>Budget utilization at <b>${pct(totalUsed,totalBudget)}%</b> — ${pct(totalUsed,totalBudget)<70?'On Track':'Attention Required'}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="color:${pendingInv>0?'#ffd166':'#00e87a'};font-size:18px">${pendingInv>0?'⚠':'✓'}</span>
+          <span><b>${money(pendingInv)}</b> in pending invoice payments</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="color:${overdueDocs>0?'#ff4d6a':'#00e87a'};font-size:18px">${overdueDocs>0?'✗':'✓'}</span>
+          <span><b>${overdueDocs}</b> overdue documents — action required</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="color:${critTasks>0?'#ff4d6a':'#00e87a'};font-size:18px">${critTasks>0?'✗':'✓'}</span>
+          <span><b>${critTasks}</b> critical issues open across sites</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="color:${overduePM>0?'#ffd166':'#00e87a'};font-size:18px">${overduePM>0?'⚠':'✓'}</span>
+          <span><b>${overduePM}</b> preventive maintenance tasks overdue</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer"><span>FM Operations Platform v2.0</span><span>Confidential</span><span>${genDate}</span></div>
+</div>
+
+<!-- ══════════════════════════════
+  SLIDE 3: BUDGET & FINANCE
+══════════════════════════════ -->
+<div class="slide std">
+  <div class="slide-header">
+    <div>
+      <div class="slide-num">Slide 03</div>
+      <div class="slide-title">Budget &amp; <span>Finance</span></div>
+    </div>
+    <div class="slide-period">${period}</div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi-box" style="--c:#00e87a">
+      <div class="lbl">Approved Budget</div>
+      <div class="val">${M(totalBudget*1000000)}</div>
+      <div class="sub">SAR Total</div>
+    </div>
+    <div class="kpi-box" style="--c:#ff8c42">
+      <div class="lbl">Total Used</div>
+      <div class="val">${M(totalUsed*1000000)}</div>
+      <div class="sub">${pct(totalUsed,totalBudget)}% utilized</div>
+    </div>
+    <div class="kpi-box" style="--c:#4fc3f7">
+      <div class="lbl">Remaining</div>
+      <div class="val">${M((totalBudget-totalUsed)*1000000)}</div>
+      <div class="sub">SAR Available</div>
+    </div>
+    <div class="kpi-box" style="--c:#c084fc">
+      <div class="lbl">Invoice Total</div>
+      <div class="val" style="font-size:26px">${money(totalInvAmt)}</div>
+      <div class="sub">${money(paidInv)} paid</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="panel">
+      <h3>Per-Site Budget Detail</h3>
+      <table class="ppt-table">
+        <thead><tr><th>Site</th><th>Approved</th><th>Used</th><th>Remaining</th><th>%</th></tr></thead>
+        <tbody>
+        ${bud.map(b=>{
+          const p=b.pct; const c=p>=80?'#ff4d6a':p>=65?'#ffd166':'#00e87a';
+          return `<tr>
+            <td><b>${b.site}</b></td>
+            <td style="font-size:11px">${M(b.total*1000000)}</td>
+            <td style="font-size:11px">${M(b.used*1000000)}</td>
+            <td style="font-size:11px">${M((b.total-b.used)*1000000)}</td>
+            <td><span style="color:${c};font-weight:800">${p}%</span></td>
+          </tr>`;
+        }).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <h3>Invoice Pipeline Stages</h3>
+      <div class="pipe">
+        ${['Stage 1','Stage 2','Stage 3','Stage 4','Stage 5'].map((st,i)=>{
+          const cnt = inv.filter(r=>r.stage===st||(i===4&&r.stageStatus==='Paid')).length;
+          const delayed = inv.filter(r=>r.stage===st&&r.stageStatus==='Delayed').length;
+          return `<div class="pipe-step ${cnt>0?(delayed>0?'delayed':'active'):''}">
+            <div class="pipe-cnt" style="color:${delayed>0?'#ff4d6a':cnt>0?'#00e87a':'rgba(255,255,255,0.3)'}">${cnt}</div>
+            <div class="pipe-lbl">S${i+1}</div>
+            ${delayed>0?`<div style="font-size:9px;color:#ff4d6a;margin-top:4px">${delayed} delayed</div>`:''}
+          </div>`;
+        }).join('')}
+      </div>
+      <div style="margin-top:12px">
+        ${inv.slice(0,5).map(i=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:12px">
+          <span><b>${i.invoiceNo}</b> — ${i.vendor}</span>
+          <span style="display:flex;gap:8px;align-items:center">
+            <span style="color:rgba(255,255,255,0.5)">${money(i.amount)}</span>
+            <span class="pb ${i.stageStatus==='Paid'?'pb-g':i.stageStatus==='Delayed'?'pb-r':'pb-y'}">${i.stageStatus}</span>
+          </span>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer"><span>FM Operations Platform v2.0</span><span>Confidential</span><span>${genDate}</span></div>
+</div>
+
+<!-- ══════════════════════════════
+  SLIDE 4: SITE SUMMARY TABLE
+══════════════════════════════ -->
+<div class="slide std">
+  <div class="slide-header">
+    <div>
+      <div class="slide-num">Slide 04</div>
+      <div class="slide-title">Per-Site <span>Summary</span></div>
+    </div>
+    <div class="slide-period">${period}</div>
+  </div>
+  <table class="ppt-table" style="width:100%">
+    <thead>
+      <tr>
+        <th>Site</th>
+        <th>Budget Approved</th>
+        <th>Utilization</th>
+        <th>CM Status</th>
+        <th>PM Status</th>
+        <th>Invoices</th>
+      </tr>
+    </thead>
+    <tbody>${siteRows}</tbody>
+  </table>
+  <div class="divider"></div>
+  <div class="two-col" style="margin-top:0">
+    <div class="panel">
+      <h3>Sites Needing Attention</h3>
+      ${allSites.map(s=>{
+        const sb=bud.find(b=>b.site===s);
+        const issues=[];
+        if(sb&&sb.pct>=70) issues.push(`Budget at ${sb.pct}%`);
+        if(cm.filter(r=>r.site===s&&r.status==='Overdue').length>0) issues.push('Overdue CM');
+        if(pm.filter(r=>r.site===s&&r.status==='Overdue').length>0) issues.push('PM overdue');
+        if(inv.filter(r=>r.site===s&&r.stageStatus==='Delayed').length>0) issues.push('Delayed invoices');
+        if(issues.length===0) return '';
+        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:12px">
+          <b>${s}</b>
+          <span style="color:#ff8c42">${issues.join(' · ')}</span>
+        </div>`;
+      }).filter(Boolean).join('')||'<div style="color:#00e87a;font-size:13px;padding:12px 0">✓ All sites performing well</div>'}
+    </div>
+    <div class="panel">
+      <h3>Portfolio Health Score</h3>
+      ${allSites.map(s=>{
+        const sb=bud.find(b=>b.site===s);
+        const scm=cm.filter(r=>r.site===s);
+        const spm=pm.filter(r=>r.site===s);
+        let score=100;
+        if(sb&&sb.pct>=80) score-=20; else if(sb&&sb.pct>=70) score-=10;
+        if(scm.filter(r=>r.status==='Overdue').length>0) score-=15;
+        if(spm.filter(r=>r.status==='Overdue').length>0) score-=15;
+        if(inv.filter(r=>r.site===s&&r.stageStatus==='Delayed').length>0) score-=10;
+        const c=score>=80?'#00e87a':score>=60?'#ffd166':'#ff4d6a';
+        return `<div class="prog-row">
+          <div class="prog-label">${s}</div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${score}%;background:${c}"></div></div>
+          <div class="prog-val" style="color:${c}">${score}</div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>
+  <div class="slide-footer"><span>FM Operations Platform v2.0</span><span>Confidential</span><span>${genDate}</span></div>
+</div>
+
+<!-- ══════════════════════════════
+  SLIDE 5: CORRECTIVE MAINTENANCE
+══════════════════════════════ -->
+<div class="slide std">
+  <div class="slide-header">
+    <div>
+      <div class="slide-num">Slide 05</div>
+      <div class="slide-title">Corrective <span>Maintenance</span></div>
+    </div>
+    <div class="slide-period">${period}</div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi-box" style="--c:#ff4d6a">
+      <div class="lbl">Open / Overdue</div>
+      <div class="val">${cm.filter(r=>['Open','In Progress','Overdue'].includes(r.status)).length}</div>
+      <div class="sub">${cm.filter(r=>r.status==='Overdue').length} overdue</div>
+    </div>
+    <div class="kpi-box" style="--c:#00e87a">
+      <div class="lbl">Closed</div>
+      <div class="val">${closedCM}</div>
+      <div class="sub">${cm.length>0?Math.round((closedCM/cm.length)*100):0}% resolution rate</div>
+    </div>
+    <div class="kpi-box" style="--c:#ff8c42">
+      <div class="lbl">High Priority</div>
+      <div class="val">${cm.filter(r=>r.priority==='High').length}</div>
+      <div class="sub">Need priority action</div>
+    </div>
+    <div class="kpi-box" style="--c:#4fc3f7">
+      <div class="lbl">Total CM Jobs</div>
+      <div class="val">${cm.length}</div>
+      <div class="sub">Period total</div>
+    </div>
+  </div>
+
+  <div class="panel" style="width:100%">
+    <h3>High Priority & Open CM Jobs</h3>
+    <table class="ppt-table">
+      <thead><tr><th>CM ID</th><th>Date</th><th>Site</th><th>Category</th><th>Description</th><th>Assigned</th><th>Status</th></tr></thead>
+      <tbody>
+        ${topCM.map(r=>`<tr>
+          <td><b style="color:#00e87a">${r.id}</b></td>
+          <td style="font-size:11px">${r.date||'—'}</td>
+          <td>${r.site}</td>
+          <td>${r.category}</td>
+          <td style="max-width:200px;font-size:11px">${(r.description||'').slice(0,60)}${r.description?.length>60?'...':''}</td>
+          <td style="font-size:11px">${r.assigned||'—'}</td>
+          <td><span class="pb ${r.status==='Closed'?'pb-g':r.status==='Overdue'?'pb-r':'pb-y'}">${r.status}</span></td>
+        </tr>`).join('')||'<tr><td colspan="7" style="text-align:center;color:rgba(255,255,255,0.3);padding:20px">No high priority CM jobs</td></tr>'}
+      </tbody>
+    </table>
+  </div>
+  <div class="slide-footer"><span>FM Operations Platform v2.0</span><span>Confidential</span><span>${genDate}</span></div>
+</div>
+
+<!-- ══════════════════════════════
+  SLIDE 6: PREVENTIVE MAINTENANCE
+══════════════════════════════ -->
+<div class="slide std">
+  <div class="slide-header">
+    <div>
+      <div class="slide-num">Slide 06</div>
+      <div class="slide-title">Preventive <span>Maintenance</span></div>
+    </div>
+    <div class="slide-period">${period}</div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi-box" style="--c:#00e87a">
+      <div class="lbl">Completed</div>
+      <div class="val">${completedPM}</div>
+      <div class="sub">${pm.length>0?Math.round((completedPM/pm.length)*100):0}% rate</div>
+    </div>
+    <div class="kpi-box" style="--c:#ff4d6a">
+      <div class="lbl">Overdue</div>
+      <div class="val">${overduePM}</div>
+      <div class="sub">Rescheduling needed</div>
+    </div>
+    <div class="kpi-box" style="--c:#ffd166">
+      <div class="lbl">Pending</div>
+      <div class="val">${pm.filter(r=>r.status==='Pending').length}</div>
+      <div class="sub">Upcoming</div>
+    </div>
+    <div class="kpi-box" style="--c:#4fc3f7">
+      <div class="lbl">In Progress</div>
+      <div class="val">${pm.filter(r=>r.status==='In Progress').length}</div>
+      <div class="sub">Currently active</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="panel">
+      <h3>PM Completion by Site</h3>
+      ${allSites.map(s=>{
+        const sp=pm.filter(r=>r.site===s);
+        const done=sp.filter(r=>r.status==='Completed').length;
+        const p=sp.length>0?Math.round((done/sp.length)*100):0;
+        const c=p>=80?'#00e87a':p>=50?'#ffd166':'#ff4d6a';
+        return `<div class="prog-row">
+          <div class="prog-label">${s}</div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${p}%;background:${c}"></div></div>
+          <div class="prog-val" style="color:${c}">${p}%</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="panel">
+      <h3>Overdue & Pending PM Tasks</h3>
+      ${pm.filter(r=>r.status==='Overdue'||r.status==='Pending').slice(0,7).map(r=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:12px">
+          <div>
+            <b style="color:#00e87a">${r.id}</b>
+            <span style="color:rgba(255,255,255,0.6);margin-left:8px">${(r.description||'').slice(0,30)}...</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span style="color:rgba(255,255,255,0.4);font-size:11px">${r.site}</span>
+            <span class="pb ${r.status==='Overdue'?'pb-r':'pb-y'}">${r.status}</span>
+          </div>
+        </div>`).join('')||'<div style="color:#00e87a;padding:12px 0">✓ No overdue PM tasks</div>'}
+    </div>
+  </div>
+  <div class="slide-footer"><span>FM Operations Platform v2.0</span><span>Confidential</span><span>${genDate}</span></div>
+</div>
+
+<!-- ══════════════════════════════
+  SLIDE 7: DOCUMENTS
+══════════════════════════════ -->
+<div class="slide std">
+  <div class="slide-header">
+    <div>
+      <div class="slide-num">Slide 07</div>
+      <div class="slide-title">Document <span>Control</span></div>
+    </div>
+    <div class="slide-period">${period}</div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi-box" style="--c:#ff4d6a">
+      <div class="lbl">Overdue</div>
+      <div class="val">${overdueDocs}</div>
+      <div class="sub">Immediate action</div>
+    </div>
+    <div class="kpi-box" style="--c:#ffd166">
+      <div class="lbl">Pending</div>
+      <div class="val">${pendingDocs}</div>
+      <div class="sub">Due soon</div>
+    </div>
+    <div class="kpi-box" style="--c:#00e87a">
+      <div class="lbl">Submitted</div>
+      <div class="val">${docs.filter(d=>d.status==='Submitted'||d.status==='Approved').length}</div>
+      <div class="sub">Completed</div>
+    </div>
+    <div class="kpi-box" style="--c:#4fc3f7">
+      <div class="lbl">Total Docs</div>
+      <div class="val">${docs.length}</div>
+      <div class="sub">In register</div>
+    </div>
+  </div>
+
+  <div class="panel" style="width:100%">
+    <h3>Document Register — Critical Items</h3>
+    <table class="ppt-table">
+      <thead><tr><th>Doc ID</th><th>Document Name</th><th>Frequency</th><th>Due Date</th><th>Status</th><th>Remarks</th></tr></thead>
+      <tbody>
+        ${docs.filter(d=>d.status==='Overdue'||d.status==='Pending').slice(0,8).map(d=>`<tr>
+          <td><b style="color:#00e87a">${d.id}</b></td>
+          <td>${d.name}</td>
+          <td><span class="pb pb-b">${d.freq}</span></td>
+          <td style="color:${d.status==='Overdue'?'#ff4d6a':'#ffd166'};font-weight:700">${d.dueDate||'—'}</td>
+          <td><span class="pb ${d.status==='Overdue'?'pb-r':'pb-y'}">${d.status}</span></td>
+          <td style="font-size:11px;color:rgba(255,255,255,0.5)">${(d.remarks||'').slice(0,40)}${d.remarks?.length>40?'...':''}</td>
+        </tr>`).join('')||'<tr><td colspan="6" style="text-align:center;color:rgba(255,255,255,0.3);padding:20px">All documents submitted</td></tr>'}
+      </tbody>
+    </table>
+  </div>
+  <div class="slide-footer"><span>FM Operations Platform v2.0</span><span>Confidential</span><span>${genDate}</span></div>
+</div>
+
+<!-- ══════════════════════════════
+  SLIDE 8: DAILY TASKS & ISSUES
+══════════════════════════════ -->
+<div class="slide std">
+  <div class="slide-header">
+    <div>
+      <div class="slide-num">Slide 08</div>
+      <div class="slide-title">Daily Tasks <span>&amp; Issues</span></div>
+    </div>
+    <div class="slide-period">${period}</div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi-box" style="--c:#ff4d6a">
+      <div class="lbl">Critical</div>
+      <div class="val">${critTasks}</div>
+      <div class="sub">Immediate action</div>
+    </div>
+    <div class="kpi-box" style="--c:#ff8c42">
+      <div class="lbl">High</div>
+      <div class="val">${tasks.filter(r=>r.priority==='high').length}</div>
+      <div class="sub">Priority attention</div>
+    </div>
+    <div class="kpi-box" style="--c:#ffd166">
+      <div class="lbl">Open / Active</div>
+      <div class="val">${openTasks}</div>
+      <div class="sub">In progress</div>
+    </div>
+    <div class="kpi-box" style="--c:#00e87a">
+      <div class="lbl">Resolved</div>
+      <div class="val">${tasks.filter(r=>['resolved','closed'].includes(r.status)).length}</div>
+      <div class="sub">Completed</div>
+    </div>
+  </div>
+
+  <div class="panel" style="width:100%">
+    <h3>Critical &amp; High Priority Issues</h3>
+    <table class="ppt-table">
+      <thead><tr><th>ID</th><th>Site</th><th>Priority</th><th>Title</th><th>Assigned To</th><th>Target Date</th><th>Status</th></tr></thead>
+      <tbody>
+        ${topTasks.map(r=>`<tr>
+          <td><b style="color:#00e87a">${r.id}</b></td>
+          <td>${r.site}</td>
+          <td><span class="pb ${r.priority==='critical'?'pb-r':'pb-o'}">${r.priority}</span></td>
+          <td style="max-width:180px;font-size:11px"><b>${r.title}</b></td>
+          <td style="font-size:11px">${r.assignTo||'—'}</td>
+          <td style="font-size:11px;color:#ffd166">${r.targetDate||'—'}</td>
+          <td><span class="pb ${r.status==='resolved'||r.status==='closed'?'pb-g':r.status==='overdue'?'pb-r':'pb-y'}">${r.statusLabel}</span></td>
+        </tr>`).join('')||'<tr><td colspan="7" style="text-align:center;color:rgba(255,255,255,0.3);padding:20px">No critical/high tasks</td></tr>'}
+      </tbody>
+    </table>
+  </div>
+  <div class="slide-footer"><span>FM Operations Platform v2.0</span><span>Confidential</span><span>${genDate}</span></div>
+</div>
+
+<!-- ══════════════════════════════
+  SLIDE 9: CLOSING
+══════════════════════════════ -->
+<div class="slide cover" style="background:linear-gradient(135deg,#0b1a14 0%,#0d2a1a 100%)">
+  <div class="cover-badge">End of Report</div>
+  <h1 style="font-size:52px">Thank You</h1>
+  <h2 style="margin-bottom:32px">FM Operations — ${siteF||'All Sites'}</h2>
+  <div style="background:rgba(0,232,122,0.08);border:1px solid rgba(0,232,122,0.2);border-radius:16px;padding:28px 40px;max-width:600px;width:100%;text-align:left">
+    <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,0.4);margin-bottom:16px">Report Summary</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px">
+      <div>Period: <b style="color:#00e87a">${period}</b></div>
+      <div>Sites: <b style="color:#00e87a">${siteF||'All 6 Sites'}</b></div>
+      <div>Total Budget: <b style="color:#00e87a">${M(totalBudget*1000000)} SAR</b></div>
+      <div>Utilized: <b style="color:#00e87a">${pct(totalUsed,totalBudget)}%</b></div>
+      <div>CM Jobs: <b style="color:#00e87a">${cm.length} total</b></div>
+      <div>PM Tasks: <b style="color:#00e87a">${pm.length} total</b></div>
+      <div>Invoices: <b style="color:#00e87a">${inv.length} (${money(totalInvAmt)})</b></div>
+      <div>Documents: <b style="color:#00e87a">${docs.length} tracked</b></div>
+    </div>
+  </div>
+  <div style="margin-top:32px;font-size:12px;color:rgba(255,255,255,0.3)">
+    Generated by FM Operations Platform v2.0 &nbsp;·&nbsp; ${genDate} &nbsp;·&nbsp; Confidential
+  </div>
+</div>
+
+<script>
+  // Auto-open print dialog
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.querySelector('.no-print').style.display = 'flex';
+    }, 500);
+  });
+<\/script>
+</body></html>`;
+
+  const w = window.open('','_blank','width=1400,height=900');
+  if (!w) { showToast('Pop-up blocked! Allow pop-ups for this site.','error'); return; }
+  w.document.write(html);
+  w.document.close();
+  showToast('✓ PPT Report opened — Print → Save as PDF, or use Microsoft Print to PDF');
+}
+
+// ════════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════════
+function showToast(msg, type='success') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  const icon = type==='error'?'fa-times-circle':type==='warning'?'fa-exclamation-triangle':'fa-check-circle';
+  const color = type==='error'?'var(--red)':type==='warning'?'var(--yellow)':'var(--accent)';
+  el.innerHTML = `<i class="fas ${icon}" style="color:${color}"></i> ${msg}`;
+  document.getElementById('toastContainer').appendChild(el);
+  setTimeout(()=>el.remove(), 4000);
+}
+</script>
+</body>
+</html>
